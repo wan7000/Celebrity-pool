@@ -7,6 +7,7 @@
 <title>Celebrity VIP — Pass & Play</title>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#0f172a;--panel:#1e293b;--line:#334155;--muted:#94a3b8;--gold:#fbbf24;--orange:#f97316}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f8fafc;font:15px/1.45 Inter,system-ui,sans-serif}
@@ -93,6 +94,9 @@ html,body{overscroll-behavior-y:contain}
 .undo{position:relative;flex:none;height:30px;padding:0 12px;border-radius:999px;border:1.5px solid #64748b;background:#1e293b;color:#cbd5e1;font-size:11px;font-weight:800;letter-spacing:.5px;overflow:hidden;margin-left:auto}
 .undo::after{content:'';position:absolute;left:0;top:0;bottom:0;width:0;background:#f59e0b66;pointer-events:none}.undo.holding::after{animation:undofill 1s linear forwards}
 @keyframes undofill{to{width:100%}}
+.you{font-size:13px;text-align:center;margin:2px}.banner{font-size:30px;font-weight:950;text-align:center;color:#0b1220;border-radius:14px;padding:12px;text-transform:uppercase;overflow-wrap:anywhere}.upn{text-align:center}.role{border-radius:16px;padding:12px;text-align:center;margin:6px 0;color:#0b1220}.role b{display:block;font-size:21px}.give{background:#facc15}.guess{background:#4ade80}.other{background:#60a5fa}.spec{background:#c084fc}
+#ban{position:fixed;left:12px;right:12px;top:70px;z-index:9;border-radius:16px;padding:14px;text-align:center;color:#0b1220;background:#4ade80;pointer-events:none;opacity:0;transition:opacity .4s}#ban.skip{background:#fca5a5}#ban.show{opacity:1}#ban b{display:block;font-size:30px}
+.ready{background:#166534;color:#fff;border-radius:99px;padding:1px 8px;font-size:11px}.bigicon{font-size:72px;background:none;border:0}#qr{width:196px;margin:auto;background:#fff;padding:8px}.teamtag{font-size:20px}
 </style>
 </head>
 <body>
@@ -1277,6 +1281,7 @@ function doPublish(){if(!isHost()||!ONL.db)return;const pg=onlinePage(),tm=S.mod
   if(pg==='active'){let h=S.handicaps[S.turn]||{extra:0};pub.timer={endAt:S.endAt+ONL.offset,dur:S.duration+h.extra};pub.watch=watchData();if(ac&&ac!==S.online.cid&&S.current){secCid=ac;sec={seq:pub.seq,v:activeData()}}}
   if(pg==='summary'&&S.summary){pub.summary={...S.summary,tm};pub.tally=scoresArr();pub.upnext=upNextInfo();pub.remaining=S.remaining.length}}
  if(pg==='final'){pub.fin={list:scoresArr(),hl:highlightsHTML(),rounds:roundCard(),share:shareText()}}
+ pub.turn=S.turn;pub.ev=S.ev||null;
  let upd={state:cleanObj(pub)};
  if(secCid)upd['secret/'+secCid]=cleanObj(sec);
  if(ONL.secretCid&&ONL.secretCid!==secCid)upd['secret/'+ONL.secretCid]=null;
@@ -1379,6 +1384,130 @@ function onlineWire(){const on=(id,fn)=>{let e=$(id);if(e)e.onclick=fn};
 function checkRejoin(){try{let s=JSON.parse(localStorage.getItem('cvip_online')||'null');if(!s||s.role!=='client'||S.online||modalroot.innerHTML)return;
  modal('Rejoin your room?','Room '+s.code+' as '+s.name+'.',[['No thanks',()=>{try{localStorage.removeItem('cvip_online')}catch(e){}}],['Rejoin',()=>{whenFirebase(async ok=>{try{if(!ok)throw new Error('Online play could not load.');await onlineRejoin(s)}catch(e){try{localStorage.removeItem('cvip_online')}catch(e2){}S.online=null;modal('Could not rejoin',e.message||String(e),[['OK',()=>{}]])}})}]])}catch(e){}}
 /* ===================== end online ===================== */
+/* ===== v2 upgrades ===== */
+ICONS.push('🐵','🦁','🐨','🐧','🦉','🍔','🎯','👑','🤖');
+const DEV=(()=>{try{let d=localStorage.getItem('cvip_dev');if(!d){d=newCid()+Date.now().toString(36);localStorage.setItem('cvip_dev',d)}return d}catch(e){return newCid()}})();
+const Q=(new URLSearchParams(location.search).get('room')||'').toUpperCase().slice(0,4);
+let RJ=null,evSeen=null;
+const sess=()=>{try{return JSON.parse(localStorage.getItem('cvip_sess'))}catch(e){return null}};
+storeSession=()=>{try{S.online?localStorage.setItem('cvip_sess',JSON.stringify({roomCode:S.online.code,playerId:S.online.cid,playerName:S.online.name})):localStorage.removeItem('cvip_sess')}catch(e){}};
+const freeIcon=r=>{let u=Object.values(r||{}).map(p=>p.icon),f=ICONS.filter(i=>!u.includes(i));f=f.length?f:ICONS;return f[Math.floor(Math.random()*f.length)]};
+const ask=t=>new Promise(r=>modal('Reclaim player?',t,[['No',()=>r(false)],['Reclaim',()=>r(true)]]));
+const need=()=>{if(!fbReady())throw new Error('Online play could not load. Check your connection.')};
+
+/* create, join, rejoin, host lock */
+async function cleanup(){try{let a=(await ONL.db.ref('rooms').once('value')).val()||{};for(let k in a){let m=a[k].meta||{},t=m.lastActive||m.created;if(t&&srv()-t>864e5)rref(k).remove()}}catch(e){}}
+const create0=onlineCreate;
+onlineCreate=async name=>{need();cleanup();await create0(name);storeSession();await RR('').update({hostDeviceId:DEV,['players/'+S.online.cid+'/icon']:freeIcon()})};
+async function enter(code,cid,name){RJ=null;
+ let room=(await rref(code).once('value')).val();if(!room||!room.meta)throw new Error('Room '+code+' was not found.');
+ if(cid===room.meta.host&&room.hostDeviceId===DEV)return becomeHost(code,room);
+ let ro=room.players||{},p=ro[cid];
+ S.online={code,role:'client',cid,name:p?p.name:name};Object.assign(ONL,{closed:false,state:null,secret:null,roster:ro,tally:0,pageKey:''});
+ if(p)await RR('players/'+cid+'/online').set(true);
+ else{let n={name,online:true,joinedAt:srv(),icon:freeIcon(ro)};if(room.meta.phase!=='pregame')n.team=-1;await RR('players/'+cid).set(n)}
+ attachClient()}
+onlineJoin=async(code,name)=>{need();let ro=(await rref(code,'players').once('value')).val()||{},hit=Object.entries(ro).find(([,p])=>(p.name||'').toLowerCase()===name.toLowerCase()),cid=newCid();
+ if(hit){if(await ask('A player named '+hit[1].name+' is already in this room. Reclaim this player?'))cid=hit[0];
+  else{let n=2,b=name,names=Object.values(ro).map(p=>p.name.toLowerCase());while(names.includes(name.toLowerCase()))name=b+' '+n++}}
+ await enter(code,cid,name)};
+async function becomeHost(code,room){
+ let raw=room.hostSave,local=store.get('cvip_save'),o=local&&local.online&&local.online.code===code?local:(raw?JSON.parse(raw,infRev):null);
+ newGameReset();if(o)Object.assign(S,o);
+ Object.assign(S,{online:{code,role:'host',cid:room.meta.host,name:room.meta.hostName},interval:null,counting:false,exiting:false});
+ S.page=!o?'olobby':S.started?'ready':(S.back||'olobby');if(S.started&&S.advanceOnResume){S.advanceOnResume=false;if(S.remaining.length){S.turn=(S.turn+1)%S.people.length;if(!S.turn)S.round++}}
+ await rref(code,'hostDeviceId').set(DEV);storeSession();attachHost();render()}
+const attachHost0=attachHost;
+attachHost=()=>{attachHost0();listen(RR('hostDeviceId'),'value',s=>{if(s.val()&&s.val()!==DEV){detach();S.online=null;S.started=false;S.back='';S.page='home';clearSave();storeSession();render();modal('Host moved','Another device is now the host.',[['OK',()=>{}]])}})};
+checkRejoin=()=>{let s=sess();if(!s)return;whenFirebase(async ok=>{if(!ok)return;try{if((await rref(s.roomCode,'meta').once('value')).exists()){RJ=s;if(S.page==='home')render()}}catch(e){}})};
+const fail=e=>{S.online=null;modal('Could not join',e.message||String(e),[['OK',()=>render()]])};
+function hostResume(){modal('Resume as host?','Only use this if you are the room host.',[['Cancel',()=>{}],['I am the host',()=>{let code=(($('oCode')||{}).value||(S.online||{}).code||(sess()||{}).roomCode||'').toUpperCase();
+ whenFirebase(async ok=>{try{let room=ok&&code?(await rref(code).once('value')).val():null;if(room&&room.meta)await becomeHost(code,room);else if(S.started||S.back)resumeGame();else throw new Error('Enter your room code first, then tap Resume.')}catch(e){modal('Could not resume',e.message,[['OK',()=>{}]])}})}]])}
+
+/* late joiners and mid-game team edits */
+function rebuild(){const L=rosterList(),tm=S.mode==='Teams',old=S.people,P=S.players,turnP=old[S.turn];let rows;
+ if(tm)rows=old.map((p,i)=>{let g=L.filter(q=>q.team===i);return{p,i,g:g.length?g:p.members.map(id=>P[id])}});
+ else{rows=old.map((p,i)=>({p,i,g:[L.find(q=>q.cid===P[p.members[0]].cid)||P[p.members[0]]],gone:!L.some(q=>q.cid===P[p.members[0]].cid)})).filter(r=>!r.gone&&r.g[0].team!==-1);
+  L.filter(q=>q.team!==-1&&!old.some(p=>P[p.members[0]].cid===q.cid)).forEach(q=>rows.push({p:{name:null,color:colors[rows.length%colors.length],icon:q.icon},i:-1,g:[q]}));
+  if(rows.length<2)return}
+ let id=0,players=[];S.people=rows.map((r,i)=>({...r.p,name:tm?S.teamNames[i]:null,members:r.g.map(q=>{players.push({id,name:q.name,cid:q.cid});return id++})}));
+ for(let [k,d] of [['points',0],['rot',0],['gameSkips',S.skips],['gameClues',S.clues],['handicaps',{extra:0,skips:0,clues:0}]])S[k]=rows.map(r=>r.i<0?d:S[k][r.i]??d);
+ S.players=players;S.count=rows.length;let t=S.people.findIndex(p=>p.icon===turnP.icon&&p.color===turnP.color);S.turn=t<0?S.turn%rows.length:t;
+ let spec=L.filter(q=>q.team===-1);S.specCount=spec.length;S.specNames=spec.map(q=>q.name);S.specCids=spec.map(q=>q.cid);
+ ONL.eid={};players.forEach(p=>ONL.eid[p.cid]=p.id);spec.forEach((q,k)=>ONL.eid[q.cid]=players.length+k);
+ [...S.pool,...S.remaining,S.current].forEach(e=>{if(e&&e.byCid)e.by=ONL.eid[e.byCid]??0})}
+const roster0=hostRosterChanged;
+hostRosterChanged=f=>{if(!S.started){roster0(f);if(S.page==='names')render();let e=$('rl');if(e){let d=document.createElement('div');d.innerHTML=entryUI();e.innerHTML=d.querySelector('#rl').innerHTML}return}rebuild();if(['ready','names'].includes(S.page)&&!S.counting)render();else publishState()};
+
+/* identity, roles, likes */
+function info(){const h=isHost(),st=ONL.state||{},me=(ONL.roster||{})[S.online.cid]||{},turn=h?S.turn:st.turn,a=h?{cid:activeCid(),player:curPlayer().name}:st.active||{},tm=(h?S.mode:st.mode)==='Teams';
+ let role=a.cid===S.online.cid?'give':me.team===-1?'spec':(!tm||me.team===turn)?'guess':'other';
+ return{me,a,tm,role,tid:h?tidNow():st.tid,team:me.team===-1?'Spectator':tm?(h?S.teamNames[me.team]:st.teams?.[me.team]?.name):'Solo'}}
+const strip=()=>{if(!S.online)return'';let i=info();return`<div class="you">You: <b>${esc(i.me.name||S.online.name)}</b> • ${esc(i.team||'')}</div>`};
+function roleBox(ready){if(!S.online)return ready?'<div class="role give"><b>You\'re giving clues!</b>Get ready to describe the celebrities without saying their name.</div>':'';
+ let i=info(),n=esc(i.a.player||''),R={give:ready?["You're giving clues!",'Get ready to describe the celebrities without saying their name.']:null,guess:['Listen &amp; guess!','Listen to '+n+' and shout out your guesses!'],other:["Other team's turn — don't guess!",'Sit tight and watch '+n+' give clues.'],spec:['Spectating','Enjoy the show!']}[i.role];
+ return R?`<div class="role ${i.role}"><b>${R[0]}</b>${R[1]}</div>`:''}
+readyView=(v,r)=>{r=r||{you:true,host:true};let ic=v.icon;if(S.online){let i=info();ic=(ONL.roster||{})[i.a.cid]?.icon||v.icon}
+ return`<div class="page live">${strip()}${v.teams?`<div class="banner" style="background:${v.color}">${esc(v.team)}'S TURN</div>`:''}<h2 class="upn">${ic} Up Next: ${esc(v.player)}</h2>${roleBox(true)}<div class="card"><div class="row"><span>Round ${v.round} · ${v.remaining} in bowl</span><b>${v.dur}s</b></div><div class="row"><span>Bonus skips / clues</span><b>${v.hs} / ${v.hc}</b></div><div class="row"><span>${v.skipLbl}</span><b>${v.skipVal}</b></div><div class="row"><span>${v.clueLbl}</span><b>${v.clueVal}</b></div></div>${r.host&&v.stats?'<button class="btn secondary wide" id="statsbtn">📊 Stats</button>':''}${r.you||r.host?'<button class="btn primary wide action" id="startturn">▶ START TURN</button><button class="btn secondary wide" id="skipgo">⏭ SKIP THIS GO</button>':'<p class="sub">Waiting for '+esc(v.player)+' to start…</p>'}</div>`};
+const activeView0=activeView;activeView=v=>activeView0(v).replace('<div class="page live">','<div class="page live">'+strip());
+const watch0=watchView;watchView=w=>{let i=info(),used=(ONL.lk||{})[i.tid]||0,btn=i.role==='other'||i.role==='spec'?`<button class="btn bluebtn wide" data-like ${used>=3?'disabled':''}>👍 Give ${esc(i.a.player)} a like</button>`:'';
+ return watch0(w).replace('<div class="page live vcenter">','<div class="page live vcenter" data-watch>'+strip()+roleBox()+btn).replace('is giving clues — listen and guess!','is giving clues')};
+function addLike(cid,tid){if(S.page!=='active'||tid!==tidNow()||cid===activeCid())return;let p=(ONL.roster||{})[cid];if(!p||(p.team!==-1&&(S.mode!=='Teams'||p.team===S.turn)))return;
+ S.likeBy=S.likeBy||{};let k=tid+cid;if((S.likeBy[k]||0)>=3)return;S.likeBy[k]=(S.likeBy[k]||0)+1;S.turnLikes=(S.turnLikes||0)+1;
+ let a=activeCid();S.likes=S.likes||{};(S.likes[a]=S.likes[a]||{n:0,name:curPlayer().name}).n++;saveGame()}
+const act0=onlineAction;onlineAction=a=>a&&a.type==='like'?addLike(a.cid,a.tid):act0(a);
+const start0=startGame;startGame=()=>{S.likes={};S.likeBy={};ONL.lk={};S.ev=null;start0()};
+const turn0=startTurn;startTurn=()=>{S.turnLikes=0;turn0()};
+const endTurn0=endTurn;endTurn=()=>{let cid=S.online?activeCidPrev():'';endTurn0();S.summary.pcid=cid;S.summary.likes=S.turnLikes||0;render()};
+const activeCidPrev=()=>S.lastPlayer?.cid||'';
+const likeCard=n=>`<div class="role spec"><b>👍 You got ${n} like${n===1?'':'s'} this turn!</b></div>`;
+const sum0=summaryUI;summaryUI=()=>sum0().replace('<div class="card">',(isHost()&&S.summary.pcid===S.online.cid&&S.summary.likes?likeCard(S.summary.likes):'')+'<div class="card">');
+const csum0=clientSummary;clientSummary=st=>csum0(st).replace('<div class="card">',(st.summary?.pcid===S.online.cid&&st.summary.likes?likeCard(st.summary.likes):'')+'<div class="card">');
+const hl0=highlightsHTML;highlightsHTML=()=>{let a=Object.values(S.likes||{}),mx=Math.max(0,...a.map(x=>x.n));return(mx?`<div class="card"><h3>👍 MOST LIKED PLAYER</h3>${a.filter(x=>x.n===mx).map(x=>`<div class="row"><b>${esc(x.name)}</b><span class="score">${mx}</span></div>`).join('')}</div>`:'')+hl0()};
+
+/* guess and skip banners */
+function flash(ev){if(!ev||(ev.type==='skip'&&ev.by===S.online?.cid))return;let b=$('ban')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'ban'}));b.className=ev.type+' show';b.innerHTML=ev.type==='skip'?'<b>SKIP</b>':'<b>Correct Guess</b>'+esc(ev.name);clearTimeout(b.t);b.t=setTimeout(()=>b.className=ev.type,3000)}
+for(let type of ['correct','skip']){let f=type==='correct'?correct:skip,w=()=>{let c=S.current,by=S.online?activeCid():'';f();if(c&&S.current!==c){S.ev={id:Date.now(),type,name:c.name,by};if(type==='correct'||S.online)flash(S.ev);publishState()}};if(type==='correct')correct=w;else skip=w}
+
+const pub0=doPublish;doPublish=()=>{pub0();if(!isHost()||!ONL.db)return;let u={'meta/lastActive':srv()};let sv=localStorage.getItem('cvip_save');if(sv)u.hostSave=sv;try{RR('').update(u)}catch(e){}};
+
+/* ready lobby and icon picker */
+const tag=p=>p.ready?' <span class="ready">Ready</span>':'';
+const pre0=clientPre;clientPre=()=>{let me=(ONL.roster||{})[S.online.cid]||{},L=rosterList(),tal=ONL.state.tallies||{};
+ if(!me.ready){let h=pre0();L.forEach(p=>h=h.replace(`<b id="ct-${p.cid}">`,tag(p)+`<b id="ct-${p.cid}">`));return h.replace('<div class="row" style="margin-top:10px">','<button class="btn green wide" data-ready="1">✓ Done Adding Celebrities</button><div class="row" style="margin-top:10px">')}
+ return`<div class="page">${strip()}<div class="hero"><h1>${esc(me.name)}</h1><button class="bigicon" data-picker>${me.icon||'🎭'}</button><div>Tap to edit</div></div><div class="card">${L.map(p=>`<div class="row"><span>${p.icon||''} ${esc(p.name)}${tag(p)}</span><b id="ct-${p.cid}">${tal[p.cid]||0}</b></div>`).join('')}<span id="cpool" hidden></span></div><button class="btn secondary wide" data-ready="">Add More Celebrities</button><p class="sub">Waiting for the host to start…</p><button class="btn secondary wide" id="oleave">LEAVE ROOM</button></div>`};
+preSig=()=>JSON.stringify([ONL.state?.page,ONL.state?.mode,ONL.state?.teams,rosterList()]);
+const entry0=entryUI;entryUI=()=>entry0()+(S.online?`<div class="card" id="rl">${rosterList().map(p=>`<div class="row"><span>${p.icon||''} ${esc(p.name)}${tag(p)}</span><b>${S.pool.filter(e=>e.byCid===p.cid).length}</b></div>`).join('')}</div>`:'');
+const sync0=clientSync;clientSync=()=>{if(!isClient())return;let st=ONL.state,me=(ONL.roster||{})[S.online.cid];if(me&&me.name!==S.online.name){S.online.name=me.name;storeSession()}
+ if(st&&st.page!=='pregame'&&$('picker'))modalroot.innerHTML='';sync0();if(st?.page==='final')ONL.lk={};
+ if(st){let id=st.ev?.id||0;if(evSeen!==null&&id&&id!==evSeen)flash(st.ev);evSeen=id}};
+
+/* screens: home, lobby, edit players */
+const home0=homeUI;homeUI=()=>home0().replace('✦ NEW GAME','Pass &amp; Play (1 Phone)').replace(/(id="resume")[^>]*>[^<]*/,'$1>▶ Resume Game (Host Only)').replace('✎ EDIT PLAYER & TEAM NAMES','✎ Edit Players and Teams').replace('<div class="card">',`${RJ&&!S.online?`<button class="btn green wide" id="rj">Rejoin Room ${esc(RJ.roomCode)} as ${esc(RJ.playerName)}</button><button class="btn secondary wide" id="rjnew">Join as New Player</button>`:''}<div class="card">`);
+const lobby0=olobbyUI;olobbyUI=()=>lobby0().replace('<div class="card"><h3>GAME MODE',`<div class="card"><div id="qr"></div><p class="tiny">Scan to join</p></div>${S.mode==='Teams'?`<div class="card"><h3>TEAM NAMES</h3>${Array.from({length:S.count},(_,i)=>`<input data-tn="${i}" maxlength="24" value="${esc(S.teamNames[i]||'Team '+(i+1))}">`).join('')}</div>`:''}<div class="card"><h3>GAME MODE`);
+const names0=namesUI;namesUI=()=>{if(!isHost())return names0().replace('Edit Names','Edit Players and Teams');let tm=S.mode==='Teams';return`<div class="page"><h1>Edit Players and Teams</h1>${tm?`<div class="card">${S.teamNames.slice(0,S.count).map((n,i)=>`<input data-tn="${i}" value="${esc(n)}">`).join('')}</div>`:''}<div class="card">${rosterList().map(p=>`<div class="row"><input data-pn="${p.cid}" value="${esc(p.name)}"><select data-mv="${p.cid}">${(tm?S.teamNames.slice(0,S.count):['Player']).map((n,i)=>`<option value="${i}" ${p.team===i?'selected':''}>${esc(n)}</option>`).join('')}<option value="-1" ${p.team===-1?'selected':''}>Spectator</option></select>${p.cid===S.online.cid?'':`<button class="x" data-rmv="${p.cid}">✕</button>`}</div>`).join('')}</div><button class="btn primary wide" id="namesdone">SAVE &amp; BACK TO HOME</button></div>`};
+const lastInTeam=c=>{let p=ONL.roster[c];return S.started&&S.mode==='Teams'&&p.team>=0&&rosterList().filter(q=>q.team===p.team).length<2};
+const block=()=>modal('Team would be empty','Move another player into this team first.',[['OK',()=>render()]]);
+document.addEventListener('change',e=>{let t=e.target,d=t.dataset,v=t.value.trim();
+ if(d.tn!=null&&v){S.teamNames[+d.tn]=v;if(S.people[+d.tn])S.people[+d.tn].name=v;hostRosterChanged()}
+ if(d.pn&&v)RR('players/'+d.pn+'/name').set(v.slice(0,20));
+ if(d.mv)lastInTeam(d.mv)?block():RR('players/'+d.mv+'/team').set(+v)});
+document.addEventListener('click',e=>{let t=e.target.closest('[data-like],[data-ready],[data-picker],[data-icon],[data-rmv]');if(!t||!S.online)return;let d=t.dataset,me='players/'+S.online.cid;
+ if(d.like!=null){let i=info();ONL.lk=ONL.lk||{};ONL.lk[i.tid]=(ONL.lk[i.tid]||0)+1;if(ONL.lk[i.tid]>=3)t.disabled=true;isHost()?addLike(S.online.cid,i.tid):sendAct('like')}
+ else if(d.ready!=null)RR(me+'/ready').set(!!d.ready);
+ else if(d.picker!=null)modalroot.innerHTML=`<div class="modalbg" id="picker"><div class="modal icongrid">${ICONS.map(i=>`<button class="icopt" data-icon="${i}">${i}</button>`).join('')}</div></div>`;
+ else if(d.icon){RR(me+'/icon').set(d.icon);modalroot.innerHTML=''}
+ else if(d.rmv)lastInTeam(d.rmv)?block():modal('Remove player?',ONL.roster[d.rmv].name+' will be removed.',[['Cancel',()=>{}],['Remove',()=>RR('players/'+d.rmv).remove()]])});
+
+/* render wrapper */
+const render0=render;render=()=>{render0();
+ let br=document.querySelector('.brand');br.innerHTML=S.online?'ROOM <span class="gold">'+esc(S.online.code)+'</span>':'✦ CELEBRITY <span class="gold">VIP</span>';
+ if(document.querySelector('[data-watch]'))document.body.classList.remove('locked');
+ let on=(i,f)=>{if($(i))$(i).onclick=f};
+ if(S.page==='home'){on('resume',hostResume);if($('oCode')&&Q)$('oCode').value=Q;
+  on('rj',()=>enter(RJ.roomCode,RJ.playerId,RJ.playerName).catch(fail));on('rjnew',()=>{RJ=null;try{localStorage.removeItem('cvip_sess')}catch(e){}render()})}
+ if($('qr')&&window.QRCode){let base=location.protocol.startsWith('http')?location.origin+location.pathname:'https://wan7000.github.io/Celebrity-pool/';new QRCode($('qr'),{text:base+'?room='+S.online.code,width:180,height:180})}
+ if(S.started&&['ready','names','rules','stats','home'].includes(S.page)&&!isClient()){let b=Object.assign(document.createElement('button'),{className:'btn danger wide',textContent:'End Game'});b.onclick=()=>modal('End game?','This finishes the game for everyone.',[['Cancel',()=>{}],['End game',finish]]);(app.querySelector('.page')||app).appendChild(b)}};
 people();render();
 (function(){const b=$('fsBtn'),de=document.documentElement,reqFn=de.requestFullscreen||de.webkitRequestFullscreen,exitFn=document.exitFullscreen||document.webkitExitFullscreen;
 if(!b||!reqFn||!exitFn||(document.fullscreenEnabled===false)||(document.fullscreenEnabled===undefined&&document.webkitFullscreenEnabled===undefined))return;
