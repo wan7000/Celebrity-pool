@@ -159,12 +159,18 @@ body.spectating,body.spectating #live{background:#251b3d!important}body.spectati
 /* V27 */
 @media (display-mode:standalone){body>header{padding-top:max(12px,env(safe-area-inset-top,0px))}}
 #disp{position:fixed;z-index:60;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));padding:16px;border-radius:16px;background:linear-gradient(110deg,#f59e0b,#dc2626);border:3px solid #fde68a;color:#fff;font-weight:900;font-size:18px;text-align:center;text-shadow:0 1px 3px #000a;box-shadow:0 12px 30px #000a}
-.poolart .wave{transform-box:fill-box;transform-origin:center;animation:wave 1.8s ease-out infinite}@keyframes wave{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
+.poolart .wave{transform-box:fill-box;transform-origin:center;animation:wave 1.8s ease-out infinite}.poolart .drift{animation:drift 5s ease-in-out infinite}@keyframes drift{50%{transform:translateY(1.5px)}}
+#disp{transition:opacity .7s}#disp.out{opacity:0}
+[data-watch] .you{margin:0}[data-watch] .role{margin:4px 0;padding:6px 10px}[data-watch] .role b{font-size:18px}
+[data-watch] .btn{margin-top:4px;margin-bottom:0;min-height:42px;padding-top:9px;padding-bottom:9px}
+[data-watch] .banslot{min-height:60px;margin-top:4px}[data-watch] .hero{padding:0 8px}[data-watch] .hero .emblem{margin-top:0;margin-bottom:4px}[data-watch] h1{margin:0}[data-watch] .hero .sub{margin:2px 0}
+[data-watch] .bowlbig{margin:2px 0!important;padding:5px 12px}[data-watch] .card{margin:4px 0;padding:8px 12px}
+@keyframes wave{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
 </style>
 </head>
 <body>
 <header><div class="brand"><span class="spark">✦</span>CELEBRITY <span class="gold">POOL</span></div><div class="wrap"><button class="iconbtn" id="homeBtn">⌂ Home</button><button class="iconbtn" id="muteBtn" aria-label="Toggle sound">🔊</button><button class="iconbtn" id="fsBtn" aria-label="Enter fullscreen" title="Fullscreen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg><span class="fslabel">Fullscreen</span></button></div></header>
-<main id="app"></main><footer>Celebrity Pool V27 - The Party Guessing Game</footer>
+<main id="app"></main><footer>Celebrity Pool V27.1 - The Party Guessing Game</footer>
 <div id="modalroot"></div>
 <script>
 (()=>{
@@ -1663,7 +1669,7 @@ function liveHTML(){let c=isClient(),st=c?ONL.state||{}:{},sc=(c?st.scores:score
  return `<div class="page"><h1>Live Stats &amp; Highlights</h1>${xb('secondary','liveback','← Back')}<div class="card"><p>🎭 ${n||0} left in pool</p>${sc.map(p=>`<div class="row"><b>${p.icon} ${esc(p.name)}</b><span class="score">${p.points}</span></div>`).join('')}</div>${hl||'<p class="sub">Likes and highlights will appear here as the game goes.</p>'}</div>`}
 function closeLive(){clearInterval(closeLive.t);$('live')?.remove()}
 function thumb(){let f=document.createElement('div'),r=document.querySelector('.poolcount')?.getBoundingClientRect();
- let x=(r?r.left+r.width/2:innerWidth/2)+Math.random()*28-14,y=r?Math.max(34,r.top-14):innerHeight/3;
+ let x=innerWidth/2,y=r?Math.max(34,r.top-14):innerHeight/3;
  f.className='thumbin';f.textContent='👍';f.setAttribute('aria-hidden','true');f.style.left=x+'px';f.style.top=y+'px';
  f.style.setProperty('--dx',(Math.random()*24-12)+'px');f.style.setProperty('--rise',(20-y)+'px');
  document.body.appendChild(f);setTimeout(()=>f.remove(),2000)}
@@ -1772,14 +1778,12 @@ function doDispute(e){const log=S.turnLog||[],i=log.indexOf(e);if(i<0||S.page!==
  if(S.stats){const g=S.stats.guesses;for(let k=g.length-1;k>=0;k--)if(g[k].name===e.c.name&&g[k].round===e.round){g.splice(k,1);break}
   const t=[...S.stats.turns].reverse().find(t=>t.idx===e.idx&&t.round===e.round);if(t)t.points=Math.max(0,t.points-1)}
  S.ev={id:Date.now(),type:'dispute',name:e.c.name,from:owner(e),by:''};render()}
-const fl=flash;flash=ev=>{if(ev?.type!=='dispute')return fl(ev);if(!isClient())return;$('disp')?.remove();const d=document.body.appendChild(document.createElement('div'));d.id='disp';d.setAttribute('role','alert');d.textContent='Host put '+ev.name+' back in the pool and removed 1 point from '+ev.from;setTimeout(()=>d.remove(),3500)};
+const fl=flash;flash=ev=>{if(ev?.type!=='dispute')return fl(ev);if(!isClient())return;$('disp')?.remove();const d=document.body.appendChild(document.createElement('div'));d.id='disp';d.setAttribute('role','alert');d.textContent='Host put '+ev.name+' back in the pool and removed 1 point from '+ev.from;setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),800)},6000)};
 
 /* ===== V27: room-wide Woo! splash ===== */
 function woo(){if(S.muted)return;try{const c=ctx(),t=c.currentTime,out=c.createGain();out.gain.value=.5;out.connect(c.destination);
  const f=c.createBiquadFilter();f.type='bandpass';f.Q.value=3;f.frequency.setValueAtTime(450,t);f.frequency.exponentialRampToValueAtTime(1100,t+.4);f.connect(out);
- [1,1.01,2].forEach(m=>{const o=c.createOscillator(),g=c.createGain();o.type='sawtooth';o.frequency.setValueAtTime(280*m,t);o.frequency.exponentialRampToValueAtTime(720*m,t+.35);o.frequency.linearRampToValueAtTime(660*m,t+.55);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(m>1.5?.15:.45,t+.08);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g);g.connect(f);o.start(t);o.stop(t+.62)});
- const len=Math.floor(c.sampleRate*.5),buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);
- const n=c.createBufferSource(),lp=c.createBiquadFilter();n.buffer=buf;lp.type='lowpass';lp.frequency.setValueAtTime(5000,t+.4);lp.frequency.exponentialRampToValueAtTime(500,t+.9);n.connect(lp);lp.connect(out);n.start(t+.4)}catch(e){}}
+ [1,1.01,2].forEach(m=>{const o=c.createOscillator(),g=c.createGain();o.type='sawtooth';o.frequency.setValueAtTime(280*m,t);o.frequency.exponentialRampToValueAtTime(720*m,t+.35);o.frequency.linearRampToValueAtTime(660*m,t+.55);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(m>1.5?.15:.45,t+.08);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g);g.connect(f);o.start(t);o.stop(t+.62)});}catch(e){}}
 function hostWoo(before){if(S.online&&isHost()&&S.pool.length>before){S.woo=Date.now();woo();publishState()}}
 const oe=onlineEntry;onlineEntry=e=>{const b=S.pool.length;oe(e);hostWoo(b)};
 const sd=saveDraft;saveDraft=()=>{const b=S.pool.length,r=sd();hostWoo(b);return r};
@@ -1790,13 +1794,13 @@ const cs27=clientSync;clientSync=()=>{cs27();const st=ONL.state;if(!isClient()||
 function bigPool(st){const C=['#fca5a5','#fde047','#86efac','#f9a8d4','#c4b5fd','#fdba74'],skin=['#fed7aa','#d6a06a','#a16207','#fde1c4'];
  const head=(x,y,k)=>`<circle cx="${x}" cy="${y}" r="5.5" fill="${skin[k%4]}"/><path d="M${x-5.5} ${y-1}a5.5 5.5 0 0 1 11 0z" fill="${C[k%6]}"/>`;
  const toy=(e,x,y)=>`<text x="${x}" y="${y}" font-size="18">${e}</text>`;
- const ball=(x,y)=>`<g class="sw" transform="translate(${x} ${y})"><circle r="9" fill="#fff"/><path d="M0 0V-9A9 9 0 0 1 7.8 4.5z" fill="#ef4444"/><path d="M0 0L-7.8 4.5A9 9 0 0 1-7.8-4.5z" fill="#2563eb"/><circle r="2" fill="#facc15"/></g>`;
+ const ball=(x,y)=>`<g transform="translate(${x} ${y}) scale(.65)" opacity=".75"><g class="drift"><circle r="9" fill="#fff"/><path d="M0 0V-9A9 9 0 0 1 7.8 4.5z" fill="#ef4444"/><path d="M0 0L-7.8 4.5A9 9 0 0 1-7.8-4.5z" fill="#2563eb"/><circle r="2" fill="#facc15"/></g></g>`;
  const sit=(x,y,a,k)=>`<g transform="translate(${x} ${y}) rotate(${a})"><path d="M-3 0v11M3 0v9" stroke="${skin[k%4]}" stroke-width="3" stroke-linecap="round"/><path d="M-6 1v-6q6-6 12 0v6z" fill="${C[(k+2)%6]}"/>${head(0,-10,k)}</g>`;
  let h='',rows=st===5?[30,54]:[20,37,54,65];
  rows.forEach((y,r)=>{for(let x=24+(r%2)*9,k=r*5;x<290;x+=st===5?21:18,k++)h+=`<g class="sw" style="animation-delay:-${k%5*.4}s"><path d="M${x-9} ${y+5}q9 7 18 0" fill="none" stroke="${skin[k%4]}" stroke-width="3" stroke-linecap="round"/>${head(x,y,k)}</g>`});
  h+=toy('🦆',60,50)+toy('🦆',196,32)+toy('🦆',120,66)+ball(248,45);
  if(st>5)h+=toy('🦩',262,30)+toy('🦩',30,34)+toy('🛟',150,44)+[[52,14],[228,62]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="15" ry="7" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>`).join('')+[44,108,214].map((x,k)=>sit(x,7,0,k)).join('')+[76,170,262].map((x,k)=>sit(x,69,180,k+3)).join('');
- if(st>6){h+=[76,146,180,252].map((x,k)=>sit(x,7,0,k+1)).join('')+[36,122,216].map((x,k)=>sit(x,69,180,k)).join('')+[22,40,58].map((y,k)=>sit(7,y,-90,k+2)+sit(313,y,90,k+4)).join('')+toy('🦆',92,28)+toy('🛟',218,50)+toy('🦩',78,68)+ball(132,24)+ball(286,58);
+ if(st>6){h+=[76,146,180,252].map((x,k)=>sit(x,7,0,k+1)).join('')+[36,122,216].map((x,k)=>sit(x,69,180,k)).join('')+[22,40,58].map((y,k)=>sit(7,y,-90,k+2)+sit(313,y,90,k+4)).join('')+toy('🦆',92,28)+toy('🛟',218,50)+toy('🦩',78,68);
   h+=[[66,40],[160,18],[232,34],[108,56],[270,56]].map(([x,y],k)=>`<circle class="wave" style="animation-delay:-${k*.35}s" cx="${x}" cy="${y}" r="12" fill="none" stroke="#fff" stroke-width="2"/>`).join('')}
  return `<svg class="poolart" data-st="${st}" viewBox="-14 -16 348 108" role="img" aria-label="Swimming pool, fill level ${st+1} of 8"><rect x="-14" y="-16" width="348" height="108" rx="16" fill="#e0f2fe"/><rect x="7" y="7" width="306" height="62" rx="9" fill="#06b6d4" stroke="#0284c7" stroke-width="4"/><path class="rip" d="M24 18q8-5 16 0t16 0M118 62q8-5 16 0t16 0M214 20q8-5 16 0t16 0" fill="none" stroke="#cffafe" stroke-width="2"/>${h}</svg>`}
 banner();paint();
