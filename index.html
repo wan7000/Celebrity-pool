@@ -1753,7 +1753,7 @@ function paint(){const c=isClient(),st=c?ONL.state||{}:{},vp=viewPage(),q=x=>app
  if(!$('correct')){if($('poolpill'))at=$('poolpill').parentElement;else if($('cpool'))at=$('cpool').hidden?q('.hero'):q('.sub');else if(vp==='confirm')at=q('.hero');else if($('startturn')||vp==='ready')at=q('h2.upn')||q('.hero');else if(q('[data-watch]'))at=q('.pill.bowlbig')}
  const n=c?(st.page==='pregame'?st.poolCount:st.remaining)||0:S.started?S.remaining.length+(S.current?1:0):S.pool.length;
  if(!c&&!n&&!S.started)S.seed=0;
- const count=Math.min(n,150),seed=c?st.seed||1:poolSeed(),key=count+'-'+seed;
+ const count=Math.min(n,150),seed=!count?0:c?st.seed||1:poolSeed(),key=count+'-'+seed;
  let art=q('.poolart');
  if(art&&(!at||art.dataset.st!==key)){art.remove();art=null}
  if(at&&!art)at.insertAdjacentHTML('afterend',poolSvg(count,seed));
