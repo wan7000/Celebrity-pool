@@ -166,11 +166,15 @@ body.spectating,body.spectating #live{background:#251b3d!important}body.spectati
 [data-watch] .banslot{min-height:60px;margin-top:4px}[data-watch] .hero{padding:0 8px}[data-watch] .hero .emblem{margin-top:0;margin-bottom:4px}[data-watch] h1{margin:0}[data-watch] .hero .sub{margin:2px 0}
 [data-watch] .bowlbig{margin:2px 0!important;padding:5px 12px}[data-watch] .card{margin:4px 0;padding:8px 12px}
 @keyframes wave{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
+.upn{font-size:clamp(32px,9vw,46px);line-height:1.12;margin:8px 0;overflow-wrap:anywhere}.live h2.upn{font-size:clamp(32px,9vw,46px)}
+.leftcount{display:block;font-size:17px;font-weight:900;color:#fde68a;margin-top:6px}
+.upnext{font-size:20px}.upnext b{display:block;font-size:clamp(28px,8vw,40px);line-height:1.15}
+.poolart{overflow:visible}
 </style>
 </head>
 <body>
 <header><div class="brand"><span class="spark">✦</span>CELEBRITY <span class="gold">POOL</span></div><div class="wrap"><button class="iconbtn" id="homeBtn">⌂ Home</button><button class="iconbtn" id="muteBtn" aria-label="Toggle sound">🔊</button><button class="iconbtn" id="fsBtn" aria-label="Enter fullscreen" title="Fullscreen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg><span class="fslabel">Fullscreen</span></button></div></header>
-<main id="app"></main><footer>Celebrity Pool V27.1 - The Party Guessing Game</footer>
+<main id="app"></main><footer>Celebrity Pool V27.2 - The Party Guessing Game</footer>
 <div id="modalroot"></div>
 <script>
 (()=>{
@@ -1093,7 +1097,7 @@ function autoUI(){return `<div class="page"><h1>Auto-fill</h1><p class="sub">You
 function passUI(){let auto=S.pool.filter(e=>!e.custom).length;return `<div class="page live"><div class="hero"><div class="emblem">🤫</div><h1>PASS THE PHONE</h1><h2 class="gold">${esc(ename(S.entrant))}, your turn to add names!</h2></div><div class="card" style="flex:1 0 auto"><div class="row" style="margin-bottom:6px"><h3 style="margin:0">CELEBRITIES ADDED</h3><b class="gold">${S.pool.length} total</b></div>${entrants().map(p=>`<div class="row" style="padding:4px 0;border-bottom:1px solid #334155"><span>${esc(p.name)}${p.spec?' (spectator)':''}</span><b>${S.pool.filter(e=>e.custom&&e.by===p.id).length}</b></div>`).join('')}${auto?`<div class="row" style="padding:4px 0"><span>Auto-filled</span><b>${auto}</b></div>`:''}</div><button class="btn primary wide" id="addmore">CONTINUE ADDING NAMES</button><button class="btn secondary wide" id="finishpass" style="margin-top:8px">CONTINUE TO GAME →</button></div>`}
 function readyTag(id){if(!S.online)return '';let n=S.players.length,c=id<n?S.players[id].cid:(S.specCids||[])[id-n],p=(ONL.roster||{})[c];return p&&p.ready&&p.online!==false?' <span class="ready">Ready</span>':''}
 function confirmUI(){return `<div class="page live"><div class="hero"><div class="emblem">🏆</div><h1 class="gold">THE POOL IS READY</h1><p class="sub">Gather everyone before starting.</p></div><div class="card"><div class="row"><span class="sub">Total names in pool</span><span class="score">${S.pool.length}</span></div><div class="divider"></div><div class="row"><span class="sub">Mode</span><b>${S.mode}</b></div><div class="row"><span class="sub">Teams / players</span><b>${S.people.length}</b></div><div class="row"><span class="sub">Turn duration</span><b>${S.duration}s</b></div></div><div class="card" style="flex:1 0 auto"><h3>ENTRIES BY PLAYER</h3>${entrants().map(p=>`<div class="row" data-edit style="padding:3px 0;border-bottom:1px solid #334155"><span>${pic(p.id)} ${esc(p.name)}${p.spec?' (spectator)':''}${readyTag(p.id)}</span><b>${S.pool.filter(e=>e.custom&&e.by===p.id).length}</b></div>`).join('')}${S.pool.some(e=>!e.custom)?`<div class="row" style="padding:3px 0"><span>Auto-filled</span><b>${S.pool.filter(e=>!e.custom).length}</b></div>`:''}</div><button class="btn primary wide" id="startgame">🏆 START GAME NOW</button><button class="btn secondary wide" id="addagain">← BACK TO ADD MORE</button></div>`}
-function upNextHTML(){if(!S.remaining.length)return '';let ni=(S.turn+1)%S.people.length,p=S.people[ni],tm=S.mode==='Teams',pl=tm?S.players[p.members[(S.rot[ni]||0)%p.members.length]]:S.players[p.members[0]];return `<div class="upnext" style="border-color:${p.color}">Up Next: <b>${p.icon} ${esc(pl.name)}</b>${tm?` <span class="tiny">(${esc(p.name)})</span>`:''} <span class="tiny">· ROUND ${ni===0?S.round+1:S.round}</span></div>`}
+function upNextHTML(){if(!S.remaining.length)return '';let ni=(S.turn+1)%S.people.length,p=S.people[ni],tm=S.mode==='Teams',pl=tm?S.players[p.members[(S.rot[ni]||0)%p.members.length]]:S.players[p.members[0]];return `<div class="upnext" style="border-color:${p.color}">Up Next: <b>${p.icon} ${esc(pl.name)}</b>${tm?` <span class="tiny">(${esc(p.name)})</span>`:''} <span class="tiny">· ROUND ${ni===0?S.round+1:S.round}</span><span class="leftcount">🎭 ${S.remaining.length} left in pool</span></div>`}
 function summaryUI(){let tally=S.people.map((p,i)=>({...p,name:uname(p),points:S.points[i]})).sort((a,b)=>b.points-a.points);return `<div class="page live"><div class="hero"><div class="emblem">⏱️</div><h1 class="gold">TIME'S UP!</h1><h2>TURN COMPLETE</h2>${S.online?'':'<p class="sub">Pass the phone to the next player.</p>'}</div><div class="card"><div class="row"><b>${S.summary.icon} ${esc(S.summary.name)}</b><span class="score">+${S.summary.gained}</span></div><div class="tiny">ROUND ${S.summary.round||S.round}${S.mode==='Teams'&&S.summary.player?' · '+esc(S.summary.player)+"'s go":''}</div><p class="sub">${S.summary.gained} correct answer${S.summary.gained===1?'':'s'} this turn.</p></div><div class="card" style="flex:1 0 auto"><div class="row" style="margin-bottom:8px"><h3>📊 SCORES SO FAR</h3><span class="pill bowlbig">🎭 ${S.remaining.length} left in pool</span></div>${tally.map((p,i)=>`<div class="row" style="padding:10px 0;${i<tally.length-1?'border-bottom:1px solid #334155':''}"><b style="color:${p.color}">${i===0&&p.points>0?'🥇 ':''}${p.icon} ${esc(p.name)}</b><span class="score" style="font-size:24px">${p.points}</span></div>`).join('')}</div>${upNextHTML()}<div class="actions" style="grid-template-columns:1.5fr 1fr"><button class="btn primary action" id="nextturn">NEXT PLAYER →</button><button class="btn danger action" id="endgame">END GAME</button></div></div>`}
 function markGuess(c,who){let e=S.pool.find(x=>x.eid===c?.eid&&x.name===c.name);if(e)e.guessedBy=who;if(c)c.guessedBy=who}
 function recordGuess(){if(S.current&&S.shownAt)markGuess(S.current,curPlayer().name);if(S.stats&&S.current&&S.shownAt){S.stats.guesses.push({name:S.current.name,who:curPlayer().name,team:S.mode==='Teams'?S.people[S.turn].name:'',icon:S.people[S.turn].icon,ms:Date.now()-S.shownAt,round:S.round});return true}return false}
@@ -1276,7 +1280,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 const newCid=()=>'p'+Math.random().toString(36).slice(2,10);
 const newCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ';return Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('')};
 const rosterList=()=>Object.entries(ONL.roster||{}).map(([cid,p])=>({cid,...p})).sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0)||(a.cid<b.cid?-1:1));
-function newGameReset(){S.started=false;S.paused=false;S.pool=[];S.draft=[];S.count=LAST.count||2;S.mode=LAST.mode||'Teams';S.players=[];S.teamNames=[];S.sizes=(LAST.sizes||[]).slice();S.tp=[];S.entrant=0;S.tally=0;S.back='';S.icons=[];S.iconPick=-1;S.rot=[];S.specCount=0;S.specNames=[];S.specCids=[];S.specOpen=false;S.hcOpen=false;S.phc={};S.maxPool=Infinity;S.maxPer=Infinity;S.advanceOnResume=false;S.snap=null;S.stats=null;people()}
+function newGameReset(){S.seed=0;S.started=false;S.paused=false;S.pool=[];S.draft=[];S.count=LAST.count||2;S.mode=LAST.mode||'Teams';S.players=[];S.teamNames=[];S.sizes=(LAST.sizes||[]).slice();S.tp=[];S.entrant=0;S.tally=0;S.back='';S.icons=[];S.iconPick=-1;S.rot=[];S.specCount=0;S.specNames=[];S.specCids=[];S.specOpen=false;S.hcOpen=false;S.phc={};S.maxPool=Infinity;S.maxPer=Infinity;S.advanceOnResume=false;S.snap=null;S.stats=null;people()}
 function storeSession(){try{if(isClient())localStorage.setItem('cvip_online',JSON.stringify(S.online));else localStorage.removeItem('cvip_online')}catch(e){}}
 
 /* ---------- create / join / leave ---------- */
@@ -1359,7 +1363,7 @@ function doPublish(){if(!isHost()||!ONL.db)return;const pg=onlinePage(),tm=S.mod
   if(pg==='active'){let h=turnHC();pub.timer={endAt:S.endAt+ONL.offset,dur:S.duration+h.extra};pub.watch=watchData();if(ac&&ac!==S.online.cid&&S.current){secCid=ac;sec={seq:pub.seq,v:activeData()}}}
   if(pg==='summary'&&S.summary){pub.summary={...S.summary,tm};pub.tally=scoresArr();pub.upnext=upNextInfo();pub.remaining=S.remaining.length}}
  if(pg==='final'){pub.fin={list:scoresArr(),hl:highlightsHTML(),rounds:roundCard(),share:shareText()}}
- pub.turn=S.turn;pub.ev=S.ev||null;pub.woo=S.woo||0;pub.likeN=S.likeN||0;if(S.started){pub.live={hl:highlightsHTML()};pub.remaining=S.remaining.length+(S.current?1:0)}
+ pub.seed=poolSeed();pub.turn=S.turn;pub.ev=S.ev||null;pub.woo=S.woo||0;pub.likeN=S.likeN||0;if(S.started){pub.live={hl:highlightsHTML()};pub.remaining=S.remaining.length+(S.current?1:0)}
  let upd={state:cleanObj(pub)};
  if(secCid)upd['secret/'+secCid]=cleanObj(sec);
  if(ONL.secretCid&&ONL.secretCid!==secCid)upd['secret/'+ONL.secretCid]=null;
@@ -1525,12 +1529,13 @@ hostRosterChanged=f=>{if(!S.started){roster0(f);if(S.page==='names')render();let
 function info(){const h=isHost(),st=ONL.state||{},me=(ONL.roster||{})[S.online.cid]||{},turn=h?S.turn:st.turn,a=h?{cid:activeCid(),player:curPlayer().name}:st.active||{},tm=(h?S.mode:st.mode)==='Teams';
  let role=a.cid===S.online.cid?'give':me.team===-1?'spec':(!tm||me.team===turn)?'guess':'other';
  return{me,a,tm,role,tid:h?tidNow():st.tid,team:me.team===-1?'Spectator':tm?(h?S.teamNames[me.team]:st.teams?.[me.team]?.name):'Solo'}}
+const turnLabel=n=>{const t=String(n||'').trim();return t+(/^(\u{1F451}\s*)?the\s|[sxz]$/iu.test(t)?' TURN':"'S TURN")};
 const strip=()=>{if(!S.online)return'';let i=info();return`<div class="you">You: <b>${esc(i.me.name||S.online.name)}</b> • ${esc(i.team||'')}</div>`};
 function roleBox(ready){if(!S.online)return ready?'<div class="role give"><b>You\'re giving clues!</b>Get ready to describe the celebrities without saying their name.</div>':'';
  let i=info(),n=esc(i.a.player||''),R={give:ready?["You're giving clues!",'Get ready to describe the celebrities without saying their name.']:null,guess:['Listen &amp; guess!','Listen to '+n+' and shout out your guesses!'],other:["Other team's turn — don't guess!",'Sit tight and watch '+n+' give clues.'],spec:['Spectating','Enjoy the show!']}[i.role];
  return R?`<div class="role ${i.role}"><b>${R[0]}</b>${R[1]}</div>`:''}
 readyView=(v,r)=>{r=r||{you:true,host:true};let ic=v.icon;if(S.online){let i=info();ic=(ONL.roster||{})[i.a.cid]?.icon||v.icon}
- return`<div class="page live">${strip()}${v.teams?`<div class="banner" style="background:${v.color}">${esc(v.team)}'S TURN</div>`:''}<h2 class="upn">${ic} Up Next: ${esc(v.player)}</h2>${roleBox(true)}<div class="card"><div class="row"><span>Round ${v.round} · ${v.remaining} in pool</span><b>${v.dur}s</b></div><div class="row"><span>Bonus skips / clues</span><b>${v.hs} / ${v.hc}</b></div><div class="row"><span>${v.skipLbl}</span><b>${v.skipVal}</b></div><div class="row"><span>${v.clueLbl}</span><b>${v.clueVal}</b></div></div>${readyBtns(v,r)}</div>`};
+ return`<div class="page live">${strip()}${v.teams?`<div class="banner" style="background:${v.color}">${esc(turnLabel(v.team))}</div>`:''}<h2 class="upn">${ic} Up Next: ${esc(v.player)}<span class="leftcount">🎭 ${v.remaining} left in pool</span></h2>${roleBox(true)}<div class="card"><div class="row"><span>Round ${v.round}</span><b>${v.dur}s</b></div><div class="row"><span>Bonus skips / clues</span><b>${v.hs} / ${v.hc}</b></div><div class="row"><span>${v.skipLbl}</span><b>${v.skipVal}</b></div><div class="row"><span>${v.clueLbl}</span><b>${v.clueVal}</b></div></div>${readyBtns(v,r)}</div>`};
 const activeView0=activeView;activeView=v=>activeView0(v).replace('<div class="page live">','<div class="page live">'+strip());
 const watch0=watchView;watchView=w=>{let i=info(),used=(ONL.lk||{})[i.tid]||0,btn=i.role==='other'||i.role==='spec'||(!i.tm&&i.role==='guess')?`<button class="btn likebtn wide" data-like ${used>=3?'disabled':''}>👍 Give ${esc(i.a.player)} a like</button>`:'';
  return watch0(w).replace('<div class="page live vcenter">','<div class="page live vcenter" data-watch>'+strip()+roleBox()+btn+liveBtn()+'<div class="banslot">'+banHTML()+'</div>').replace('is giving clues — listen and guess!','is giving clues')};
@@ -1614,7 +1619,7 @@ const leave0=leaveRoom;leaveRoom=()=>{dropPresence();RJ=null;HC='';leave0()};
 function roomClosed(){if(!isClient())return;leaveRoom();modal('The host has closed the room','You are back on the home screen.',[['OK',()=>{}]])}
 closeRoom=()=>{dropPresence();const ref=isHost()&&ONL.db?RR(''):null;detach();try{if(ref)ref.remove()}catch(e){}
  Object.assign(S,{online:null,specCids:[],started:false,paused:false,back:'',pool:[],remaining:[],current:null,atFinal:false,page:'home'});ONL.roster={};RJ=null;HC='';clearSave();storeSession();render()};
-function editGame(){stop();Object.assign(S,{started:false,paused:false,atFinal:false,advanceOnResume:false,current:null,remaining:[],draft:[],tally:0,ev:null,stats:null,summary:null});
+function editGame(){stop();Object.assign(S,{seed:0,started:false,paused:false,atFinal:false,advanceOnResume:false,current:null,remaining:[],draft:[],tally:0,ev:null,stats:null,summary:null});
  if(!isHost()){S.back='setup';S.page='setup';return render()}
  S.back='olobby';S.page='olobby';let u={};rosterList().forEach(p=>{u[p.cid+'/ready']=false;if(p.brk){u[p.cid+'/brk']=null;u[p.cid+'/team']=p.prevTeam??null}});S.bench={};
  try{RR('meta/phase').set('pregame');RR('players').update(u)}catch(e){}render()}
@@ -1707,12 +1712,30 @@ var syncV=clientSync;clientSync=()=>{syncV();let st=ONL.state;if(!isClient()||!s
 var renderV=render;render=()=>{renderV();let b=$('namesdone');if(S.page==='names'&&!S.started&&S.editFrom&&b){b.textContent='SAVE & BACK';b.onclick=()=>{let p=S.editFrom;S.editFrom='';if(S.online)onlineApply();S.page=p;render()}}};
 
 /* ===== V26 ===== */
-function poolSvg(st){if(st>4)return bigPool(st);const N=[0,2,5,9,18][st],C=['#fca5a5','#fde047','#86efac','#f9a8d4','#c4b5fd','#fdba74'];
- let h='';for(let k=0;k<N;k++){let x=34+(k*89)%244,y=19+(k*31)%37;h+=`<g transform="translate(${x} ${y})"><g class="sw" style="animation-delay:-${k%5*.4}s"><path d="M-9 5Q0 12 9 5" fill="none" stroke="#fed7aa" stroke-width="3" stroke-linecap="round"/><circle r="5" fill="#fed7aa"/><path d="M-5-1a5 5 0 0 1 10 0z" fill="${C[k%6]}"/></g></g>`}
- const toy=(e,x,y)=>`<text x="${x}" y="${y}" font-size="19">${e}</text>`;
- if(st>1)h+=toy('🦩',254,35);if(st>2)h+=toy('🦆',60,60)+toy('🛟',176,30);
- if(st>3)h+=[[80,30],[210,52],[140,48]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="11" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 3"/>`).join('');
- return `<svg class="poolart" data-st="${st}" viewBox="0 0 320 76" role="img" aria-label="Swimming pool, fill level ${st+1} of 8"><rect width="320" height="76" rx="14" fill="#e0f2fe"/><rect x="7" y="7" width="306" height="62" rx="9" fill="#06b6d4" stroke="#0284c7" stroke-width="4"/><path d="M14 28H306M14 48H306" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-dasharray="12 7"/><path class="rip" d="M24 18q8-5 16 0t16 0M118 62q8-5 16 0t16 0M214 20q8-5 16 0t16 0" fill="none" stroke="#cffafe" stroke-width="2"/>${h}<path d="M294 2v32M306 2v32M294 13h12M294 22h12M294 31h12" stroke="#64748b" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`}
+function poolSeed(){if(!S.seed)S.seed=1+Math.floor(Math.random()*2147483646);return S.seed}
+/* each slot has its own numbers, so removing the last one never moves the others */
+function slotRnd(seed,slot){let a=(seed+Math.imul(slot+1,0x9E3779B1))>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=Math.imul(a^a>>>15,1|a);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296}}
+const em=e=>`<text text-anchor="middle" dominant-baseline="central" font-size="18">${e}</text>`;
+const POOL_ITEMS=[...['\u{1F6B2}','\u26D1\uFE0F','\u{1F373}','\u{1F981}','\u{1F43B}','\u{1F412}','\u{1F986}','\u{1F9A9}','\u{1F40A}','\u{1F32E}','\u{1F4F1}','\u{1F379}','\u{1F415}','\u{1F355}','\u{1F414}','\u{1F369}','\u{1F576}\uFE0F','\u{1F462}','\u{1FAA0}','\u{1F6D2}','\u{1F335}','\u{1F9FB}'].map(em),
+ '<rect x="-10" y="-7" width="20" height="15" rx="5" fill="#cbd5e1" stroke="#475569"/><path d="M-6-7v-4h4v4M2-7v-4h4v4" fill="#d97706"/><path d="M7-3v5" stroke="#1e293b" stroke-width="2"/>',
+ '<path d="M-2 2L-11-11h-4" fill="none" stroke="#1e293b" stroke-width="2"/><rect x="-6" y="-2" width="18" height="8" rx="3" fill="#dc2626"/><circle cx="-3" cy="7" r="3.5"/><circle cx="10" cy="7" r="3.5"/>',
+ '<ellipse rx="17" ry="5" transform="rotate(-18)" fill="#fde047" stroke="#ea580c" stroke-width="2"/><path d="M-14 5L14-5" stroke="#ea580c"/>',
+ '<path d="M-10 7Q-3-12 9-10Q3-3 9 7Z" fill="#64748b"/><path d="M-14 8q7 4 14 0t14 0" fill="none" stroke="#fff" stroke-width="2"/>',
+ '<path d="M-16 4Q-5-12 3 0T17-3" fill="none" stroke="#a855f7" stroke-width="6" stroke-linecap="round"/>',
+ '<circle r="9" fill="#fff" stroke="#64748b"/><path d="M0 0V-9A9 9 0 0 1 7.8 4.5z" fill="#ef4444"/><path d="M0 0L-7.8 4.5A9 9 0 0 1-7.8-4.5z" fill="#2563eb"/><circle r="2" fill="#facc15"/>',
+ '<path d="M-7 11L-5 0h10l2 11z" fill="#2563eb"/><circle cy="-1" r="5" fill="#fed7aa"/><path d="M-5 0q5 11 10 0-5 3-10 0" fill="#fff"/><path d="M-6-3L0-15L6-3z" fill="#dc2626"/>'];
+function swimmer(i,seed){const r=slotRnd(seed,i),C=['#fca5a5','#fde047','#86efac','#f9a8d4','#c4b5fd','#fdba74'],skin=['#fed7aa','#d6a06a','#a16207','#fde1c4'];
+ const c=C[r()*6|0],k=skin[r()*4|0],head=y=>`<circle cy="${y}" r="5.5" fill="${k}"/><path d="M-5.5 ${y-1}a5.5 5.5 0 0 1 11 0z" fill="${c}"/>`;
+ if(r()<.25){ /* perched on a tiled edge */
+  const d=r()*744;let x,y,a;
+  if(d<306){x=7+d;y=7;a=0}else if(d<612){x=d-299;y=69;a=180}else if(d<678){x=7;y=d-605;a=-90}else{x=313;y=d-671;a=90}
+  return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a})"><path d="M-3 0v11M3 0v9" stroke="${k}" stroke-width="3" stroke-linecap="round"/><path d="M-6 1v-6q6-6 12 0v6z" fill="${c}"/>${head(-10)}</g>`}
+ const x=(18+r()*284).toFixed(1),y=(16+r()*48).toFixed(1);
+ return `<g transform="translate(${x} ${y})"><g${i<40?` class="sw" style="animation-delay:-${i%5*.4}s"`:''}><path d="M-9 5q9 7 18 0" fill="none" stroke="${k}" stroke-width="3" stroke-linecap="round"/>${head(0)}</g></g>`}
+function poolSvg(n,seed){let h='';for(let i=0;i<n;i++)h+=swimmer(i,seed);
+ const order=POOL_ITEMS.map((_,i)=>i),sh=slotRnd(seed,999);for(let i=order.length-1;i>0;i--){const j=sh()*(i+1)|0;[order[i],order[j]]=[order[j],order[i]]}
+ for(let k=0;k<Math.floor(n/10);k++){const r=slotRnd(seed,1000+k);h+=`<g transform="translate(${(24+r()*272).toFixed(1)} ${(20+r()*36).toFixed(1)}) rotate(${(r()*30-15).toFixed(0)})">${POOL_ITEMS[order[k]]}</g>`}
+ return `<svg class="poolart" data-st="${n}-${seed}" viewBox="-14 -16 348 108" role="img" aria-label="Swimming pool with ${n} swimmers"><rect x="-14" y="-16" width="348" height="108" rx="16" fill="#e0f2fe"/><rect x="7" y="7" width="306" height="62" rx="9" fill="#06b6d4" stroke="#0284c7" stroke-width="4"/><path class="rip" d="M24 18q8-5 16 0t16 0M118 62q8-5 16 0t16 0M214 20q8-5 16 0t16 0" fill="none" stroke="#cffafe" stroke-width="2"/>${h}</svg>`}
 const TROPHY='<svg viewBox="0 0 64 64" width="56" height="56" aria-label="Pool champion float"><circle cx="32" cy="27" r="19" fill="none" stroke="#b45309" stroke-width="13"/><circle cx="32" cy="27" r="19" fill="none" stroke="#fbbf24" stroke-width="10"/><circle cx="32" cy="27" r="19" fill="none" stroke="#fff" stroke-width="10" stroke-dasharray="9 20.85"/><path d="M23 33l-2-13 6 5 5-9 5 9 6-5-2 13z" fill="#fde047" stroke="#92400e" stroke-width="1.5"/><path d="M4 56q7-7 14 0t14 0t14 0t14 0" fill="none" stroke="#0284c7" stroke-width="5" stroke-linecap="round"/></svg>';
 function champKey(i){let p=S.people[i];return S.mode==='Teams'?uname(p):(S.players[p.members[0]]?.cid||bare(uname(p)))}
 function champNames(){let c=S.champ;if(!c||c.mode!==S.mode)return [];return S.people.map((p,i)=>c.keys.includes(champKey(i))?bare(uname(p)):'').filter(Boolean)}
@@ -1729,10 +1752,11 @@ function paint(){const c=isClient(),st=c?ONL.state||{}:{},vp=viewPage(),q=x=>app
  let at=null;
  if(!$('correct')){if($('poolpill'))at=$('poolpill').parentElement;else if($('cpool'))at=$('cpool').hidden?q('.hero'):q('.sub');else if(vp==='confirm')at=q('.hero');else if($('startturn')||vp==='ready')at=q('h2.upn')||q('.hero');else if(q('[data-watch]'))at=q('.pill.bowlbig')}
  const n=c?(st.page==='pregame'?st.poolCount:st.remaining)||0:S.started?S.remaining.length+(S.current?1:0):S.pool.length;
- const cap=c?st.cap?.t:(S.maxPool===Infinity?0:S.maxPool),lv=n>=65?7:n>=45?6:n>=30?5:!n?0:(n>=25||(cap&&n>=cap))?4:n<5?1:n<12?2:3;
+ if(!c&&!n&&!S.started)S.seed=0;
+ const count=Math.min(n,150),seed=c?st.seed||1:poolSeed(),key=count+'-'+seed;
  let art=q('.poolart');
- if(art&&(!at||art.dataset.st!=lv)){art.remove();art=null}
- if(at&&!art)at.insertAdjacentHTML('afterend',poolSvg(lv));
+ if(art&&(!at||art.dataset.st!==key)){art.remove();art=null}
+ if(at&&!art)at.insertAdjacentHTML('afterend',poolSvg(count,seed));
  if(vp!=='final')crown((c?st.champ:champNames())||[])}
 const finishV=finish;finish=(...a)=>{finishV(...a);setAllReady(false);let top=Math.max(0,...S.points);if(S.page==='final'&&top>0){S.champ={mode:S.mode,keys:S.people.map((p,i)=>S.points[i]===top?champKey(i):null).filter(Boolean)};render()}};
 const resetV=newGameReset;newGameReset=()=>{S.champ=null;resetV()};
@@ -1752,7 +1776,7 @@ const renderW=render;render=()=>{renderW();
  const sg=$('startgame');
  if(sg){let go=sg.onclick;sg.onclick=e=>S.pool.length?go(e):modal('The pool is empty','Add at least one name before starting.',[['OK',()=>{}]])}
  banner();paint();syncReady()};
-function rematch(page){stop();Object.assign(S,{started:false,paused:false,atFinal:false,advanceOnResume:false,current:null,remaining:[],draft:[],tally:0,ev:null,stats:null,summary:null,page,back:page})}
+function rematch(page){stop();Object.assign(S,{seed:0,started:false,paused:false,atFinal:false,advanceOnResume:false,current:null,remaining:[],draft:[],tally:0,ev:null,stats:null,summary:null,page,back:page})}
 function setAllReady(v){if(!isHost()||!ONL.db)return;let u={};rosterList().forEach(p=>u[p.cid+'/ready']=v);if(Object.keys(u).length)RR('players').update(u)}
 function regroup(ready){RR('meta/phase').set('pregame');let u={};rosterList().forEach(p=>{u[p.cid+'/ready']=ready;if(p.brk){u[p.cid+'/brk']=null;u[p.cid+'/team']=p.prevTeam??null}});S.bench={};RR('players').update(u)}
 /* Ready always mirrors the screen this player is on */
@@ -1790,19 +1814,6 @@ const sd=saveDraft;saveDraft=()=>{const b=S.pool.length,r=sd();hostWoo(b);return
 let wooRoom='',wooSeen=0;
 const cs27=clientSync;clientSync=()=>{cs27();const st=ONL.state;if(!isClient()||!st)return;const w=st.woo||0;if(wooRoom===S.online.code&&w&&w!==wooSeen)woo();wooRoom=S.online.code;wooSeen=w};
 
-/* ===== V27: stages 6-8 (30+, 45+, 65+) ===== */
-function bigPool(st){const C=['#fca5a5','#fde047','#86efac','#f9a8d4','#c4b5fd','#fdba74'],skin=['#fed7aa','#d6a06a','#a16207','#fde1c4'];
- const head=(x,y,k)=>`<circle cx="${x}" cy="${y}" r="5.5" fill="${skin[k%4]}"/><path d="M${x-5.5} ${y-1}a5.5 5.5 0 0 1 11 0z" fill="${C[k%6]}"/>`;
- const toy=(e,x,y)=>`<text x="${x}" y="${y}" font-size="18">${e}</text>`;
- const ball=(x,y)=>`<g transform="translate(${x} ${y}) scale(.65)" opacity=".75"><g class="drift"><circle r="9" fill="#fff"/><path d="M0 0V-9A9 9 0 0 1 7.8 4.5z" fill="#ef4444"/><path d="M0 0L-7.8 4.5A9 9 0 0 1-7.8-4.5z" fill="#2563eb"/><circle r="2" fill="#facc15"/></g></g>`;
- const sit=(x,y,a,k)=>`<g transform="translate(${x} ${y}) rotate(${a})"><path d="M-3 0v11M3 0v9" stroke="${skin[k%4]}" stroke-width="3" stroke-linecap="round"/><path d="M-6 1v-6q6-6 12 0v6z" fill="${C[(k+2)%6]}"/>${head(0,-10,k)}</g>`;
- let h='',rows=st===5?[30,54]:[20,37,54,65];
- rows.forEach((y,r)=>{for(let x=24+(r%2)*9,k=r*5;x<290;x+=st===5?21:18,k++)h+=`<g class="sw" style="animation-delay:-${k%5*.4}s"><path d="M${x-9} ${y+5}q9 7 18 0" fill="none" stroke="${skin[k%4]}" stroke-width="3" stroke-linecap="round"/>${head(x,y,k)}</g>`});
- h+=toy('🦆',60,50)+toy('🦆',196,32)+toy('🦆',120,66)+ball(248,45);
- if(st>5)h+=toy('🦩',262,30)+toy('🦩',30,34)+toy('🛟',150,44)+[[52,14],[228,62]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="15" ry="7" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>`).join('')+[44,108,214].map((x,k)=>sit(x,7,0,k)).join('')+[76,170,262].map((x,k)=>sit(x,69,180,k+3)).join('');
- if(st>6){h+=[76,146,180,252].map((x,k)=>sit(x,7,0,k+1)).join('')+[36,122,216].map((x,k)=>sit(x,69,180,k)).join('')+[22,40,58].map((y,k)=>sit(7,y,-90,k+2)+sit(313,y,90,k+4)).join('')+toy('🦆',92,28)+toy('🛟',218,50)+toy('🦩',78,68);
-  h+=[[66,40],[160,18],[232,34],[108,56],[270,56]].map(([x,y],k)=>`<circle class="wave" style="animation-delay:-${k*.35}s" cx="${x}" cy="${y}" r="12" fill="none" stroke="#fff" stroke-width="2"/>`).join('')}
- return `<svg class="poolart" data-st="${st}" viewBox="-14 -16 348 108" role="img" aria-label="Swimming pool, fill level ${st+1} of 8"><rect x="-14" y="-16" width="348" height="108" rx="16" fill="#e0f2fe"/><rect x="7" y="7" width="306" height="62" rx="9" fill="#06b6d4" stroke="#0284c7" stroke-width="4"/><path class="rip" d="M24 18q8-5 16 0t16 0M118 62q8-5 16 0t16 0M214 20q8-5 16 0t16 0" fill="none" stroke="#cffafe" stroke-width="2"/>${h}</svg>`}
 banner();paint();
 })();
 </script>
