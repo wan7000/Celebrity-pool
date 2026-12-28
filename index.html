@@ -5,6 +5,23 @@
 <meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Celebrity Pool">
+<script>
+(function(){const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" fill="#e0f2fe"/><path d="M0 32H512M0 480H512M32 0V512M480 0V512" stroke="#0284c7" stroke-width="64" stroke-dasharray="60 4"/><rect x="64" y="64" width="384" height="384" rx="36" fill="#06b6d4" stroke="#075985" stroke-width="10"/><path d="M100 130q30-24 60 0t60 0M290 400q30-24 60 0t60 0M110 390q25-20 50 0t50 0" fill="none" stroke="#cffafe" stroke-width="12" stroke-linecap="round"/><ellipse cx="260" cy="352" rx="150" ry="30" fill="none" stroke="#a5f3fc" stroke-width="10"/><path d="M125 270q0 90 125 90t150-105q-45 25-80 12q-95 25-195 3z" fill="#facc15" stroke="#a16207" stroke-width="8" stroke-linejoin="round"/><circle cx="230" cy="205" r="80" fill="#fde047" stroke="#a16207" stroke-width="8"/><path d="M160 210q-60 0-72 25q35 30 85 12z" fill="#f97316" stroke="#9a3412" stroke-width="7" stroke-linejoin="round"/><circle cx="212" cy="185" r="14" fill="#0f172a"/><circle cx="217" cy="180" r="5" fill="#fff"/><g fill="#fff"><circle cx="372" cy="150" r="17"/><circle cx="405" cy="190" r="10"/><circle cx="345" cy="112" r="9"/><circle cx="105" cy="325" r="12"/></g></svg>`,src='data:image/svg+xml,'+encodeURIComponent(svg);
+const link=(rel,href)=>{let l=document.head.querySelector('link[rel="'+rel+'"]');if(!l){l=document.createElement('link');l.rel=rel;document.head.appendChild(l)}l.href=href;return l};
+link('icon',src).type='image/svg+xml';link('apple-touch-icon',src);
+const manifest=icons=>{if(!/^https?:$/.test(location.protocol))return;const base=new URL('./',location.href).href;link('manifest',URL.createObjectURL(new Blob([JSON.stringify({name:'Celebrity Pool',short_name:'Celebrity Pool',id:base,start_url:base,scope:base,display:'standalone',background_color:'#0f172a',theme_color:'#0f172a',icons})],{type:'application/manifest+json'})))};
+const any={src,sizes:'512x512',type:'image/svg+xml',purpose:'any'};
+/* iOS and Android launchers want PNG, so draw the SVG to a canvas */
+const img=new Image();img.onload=()=>{try{const png=n=>{const c=document.createElement('canvas');c.width=c.height=n;c.getContext('2d').drawImage(img,0,0,n,n);return c.toDataURL('image/png')};
+const big=png(512);link('apple-touch-icon',png(180));manifest([{src:png(192),sizes:'192x192',type:'image/png'},{src:big,sizes:'512x512',type:'image/png'},any])}catch(e){manifest([any])}};img.onerror=()=>manifest([any]);img.src=src;
+/* most browsers refuse blob: service workers; the game works the same without one */
+try{if('serviceWorker' in navigator){const u=URL.createObjectURL(new Blob(["self.addEventListener('fetch',()=>{})"],{type:'text/javascript'}));navigator.serviceWorker.register(u).catch(()=>{})}}catch(e){}
+})();
+</script>
 <title>Celebrity Pool — Pass & Play</title>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -139,11 +156,15 @@ html,body{color-scheme:only light}
 body.spectating,body.spectating #live{background:#251b3d!important}body.spectating header{background:#31244f}
 @media (prefers-reduced-motion:reduce){.poolbadge,.poolbadge i,.poolart *{animation:none!important}}
 #startturn{background:linear-gradient(110deg,#fde68a,#f59e0b);color:#321800;border:0}
+/* V27 */
+@media (display-mode:standalone){body>header{padding-top:max(12px,env(safe-area-inset-top,0px))}}
+#disp{position:fixed;z-index:60;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));padding:16px;border-radius:16px;background:linear-gradient(110deg,#f59e0b,#dc2626);border:3px solid #fde68a;color:#fff;font-weight:900;font-size:18px;text-align:center;text-shadow:0 1px 3px #000a;box-shadow:0 12px 30px #000a}
+.poolart .wave{transform-box:fill-box;transform-origin:center;animation:wave 1.8s ease-out infinite}@keyframes wave{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
 </style>
 </head>
 <body>
 <header><div class="brand"><span class="spark">✦</span>CELEBRITY <span class="gold">POOL</span></div><div class="wrap"><button class="iconbtn" id="homeBtn">⌂ Home</button><button class="iconbtn" id="muteBtn" aria-label="Toggle sound">🔊</button><button class="iconbtn" id="fsBtn" aria-label="Enter fullscreen" title="Fullscreen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg><span class="fslabel">Fullscreen</span></button></div></header>
-<main id="app"></main><footer>Celebrity Pool V26.1 - The Party Guessing Game</footer>
+<main id="app"></main><footer>Celebrity Pool V27 - The Party Guessing Game</footer>
 <div id="modalroot"></div>
 <script>
 (()=>{
@@ -1332,7 +1353,7 @@ function doPublish(){if(!isHost()||!ONL.db)return;const pg=onlinePage(),tm=S.mod
   if(pg==='active'){let h=turnHC();pub.timer={endAt:S.endAt+ONL.offset,dur:S.duration+h.extra};pub.watch=watchData();if(ac&&ac!==S.online.cid&&S.current){secCid=ac;sec={seq:pub.seq,v:activeData()}}}
   if(pg==='summary'&&S.summary){pub.summary={...S.summary,tm};pub.tally=scoresArr();pub.upnext=upNextInfo();pub.remaining=S.remaining.length}}
  if(pg==='final'){pub.fin={list:scoresArr(),hl:highlightsHTML(),rounds:roundCard(),share:shareText()}}
- pub.turn=S.turn;pub.ev=S.ev||null;pub.likeN=S.likeN||0;if(S.started){pub.live={hl:highlightsHTML()};pub.remaining=S.remaining.length+(S.current?1:0)}
+ pub.turn=S.turn;pub.ev=S.ev||null;pub.woo=S.woo||0;pub.likeN=S.likeN||0;if(S.started){pub.live={hl:highlightsHTML()};pub.remaining=S.remaining.length+(S.current?1:0)}
  let upd={state:cleanObj(pub)};
  if(secCid)upd['secret/'+secCid]=cleanObj(sec);
  if(ONL.secretCid&&ONL.secretCid!==secCid)upd['secret/'+ONL.secretCid]=null;
@@ -1606,7 +1627,8 @@ const render1=render;render=()=>{render1();let on=(i,f)=>{if($(i))$(i).onclick=f
  if(S.page!=='ready')closeHostMenu();};
 function confirmEnd(){modal('End game?','This finishes the game for everyone.',[['Cancel',()=>{}],['End game',finish]])}
 function closeHostMenu(){if($('hostmenu'))modalroot.innerHTML=''}
-function hostMenu(){const items=[['📊 Stats',()=>{S.statsBack=S.page;S.page='stats';render()}],['✎ Edit Players and Teams',()=>{S.page='names';render()}],['⚙ Edit Game Rules',enterRules],['End Game',confirmEnd,'danger'],['↩ Return to Game',()=>{},'primary']];
+let disputes;
+function hostMenu(){const items=[['📊 Stats',()=>{S.statsBack=S.page;S.page='stats';render()}],['✎ Edit Players and Teams',()=>{S.page='names';render()}],['⚙ Edit Game Rules',enterRules],['⚖ Disputes',disputes],['End Game',confirmEnd,'danger'],['↩ Return to Game',()=>{},'primary']];
 modalroot.innerHTML=`<div class="modalbg"><div class="modal" id="hostmenu"><h2>Host Options</h2>${items.map((x,i)=>`<button class="btn ${x[2]||'secondary'} wide" data-h="${i}">${x[0]}</button>`).join('')}</div></div>`;
 modalroot.querySelectorAll('[data-h]').forEach(e=>e.onclick=()=>{modalroot.innerHTML='';items[+e.dataset.h][1]()})}
 /* host-only pool review, shown in place of the final scoreboard */
@@ -1679,12 +1701,12 @@ var syncV=clientSync;clientSync=()=>{syncV();let st=ONL.state;if(!isClient()||!s
 var renderV=render;render=()=>{renderV();let b=$('namesdone');if(S.page==='names'&&!S.started&&S.editFrom&&b){b.textContent='SAVE & BACK';b.onclick=()=>{let p=S.editFrom;S.editFrom='';if(S.online)onlineApply();S.page=p;render()}}};
 
 /* ===== V26 ===== */
-function poolSvg(st){const N=[0,2,5,9,18][st],C=['#fca5a5','#fde047','#86efac','#f9a8d4','#c4b5fd','#fdba74'];
+function poolSvg(st){if(st>4)return bigPool(st);const N=[0,2,5,9,18][st],C=['#fca5a5','#fde047','#86efac','#f9a8d4','#c4b5fd','#fdba74'];
  let h='';for(let k=0;k<N;k++){let x=34+(k*89)%244,y=19+(k*31)%37;h+=`<g transform="translate(${x} ${y})"><g class="sw" style="animation-delay:-${k%5*.4}s"><path d="M-9 5Q0 12 9 5" fill="none" stroke="#fed7aa" stroke-width="3" stroke-linecap="round"/><circle r="5" fill="#fed7aa"/><path d="M-5-1a5 5 0 0 1 10 0z" fill="${C[k%6]}"/></g></g>`}
  const toy=(e,x,y)=>`<text x="${x}" y="${y}" font-size="19">${e}</text>`;
  if(st>1)h+=toy('🦩',254,35);if(st>2)h+=toy('🦆',60,60)+toy('🛟',176,30);
  if(st>3)h+=[[80,30],[210,52],[140,48]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="11" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 3"/>`).join('');
- return `<svg class="poolart" data-st="${st}" viewBox="0 0 320 76" role="img" aria-label="Swimming pool, fill level ${st+1} of 5"><rect width="320" height="76" rx="14" fill="#e0f2fe"/><rect x="7" y="7" width="306" height="62" rx="9" fill="#06b6d4" stroke="#0284c7" stroke-width="4"/><path d="M14 28H306M14 48H306" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-dasharray="12 7"/><path class="rip" d="M24 18q8-5 16 0t16 0M118 62q8-5 16 0t16 0M214 20q8-5 16 0t16 0" fill="none" stroke="#cffafe" stroke-width="2"/>${h}<path d="M294 2v32M306 2v32M294 13h12M294 22h12M294 31h12" stroke="#64748b" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`}
+ return `<svg class="poolart" data-st="${st}" viewBox="0 0 320 76" role="img" aria-label="Swimming pool, fill level ${st+1} of 8"><rect width="320" height="76" rx="14" fill="#e0f2fe"/><rect x="7" y="7" width="306" height="62" rx="9" fill="#06b6d4" stroke="#0284c7" stroke-width="4"/><path d="M14 28H306M14 48H306" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-dasharray="12 7"/><path class="rip" d="M24 18q8-5 16 0t16 0M118 62q8-5 16 0t16 0M214 20q8-5 16 0t16 0" fill="none" stroke="#cffafe" stroke-width="2"/>${h}<path d="M294 2v32M306 2v32M294 13h12M294 22h12M294 31h12" stroke="#64748b" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`}
 const TROPHY='<svg viewBox="0 0 64 64" width="56" height="56" aria-label="Pool champion float"><circle cx="32" cy="27" r="19" fill="none" stroke="#b45309" stroke-width="13"/><circle cx="32" cy="27" r="19" fill="none" stroke="#fbbf24" stroke-width="10"/><circle cx="32" cy="27" r="19" fill="none" stroke="#fff" stroke-width="10" stroke-dasharray="9 20.85"/><path d="M23 33l-2-13 6 5 5-9 5 9 6-5-2 13z" fill="#fde047" stroke="#92400e" stroke-width="1.5"/><path d="M4 56q7-7 14 0t14 0t14 0t14 0" fill="none" stroke="#0284c7" stroke-width="5" stroke-linecap="round"/></svg>';
 function champKey(i){let p=S.people[i];return S.mode==='Teams'?uname(p):(S.players[p.members[0]]?.cid||bare(uname(p)))}
 function champNames(){let c=S.champ;if(!c||c.mode!==S.mode)return [];return S.people.map((p,i)=>c.keys.includes(champKey(i))?bare(uname(p)):'').filter(Boolean)}
@@ -1701,7 +1723,7 @@ function paint(){const c=isClient(),st=c?ONL.state||{}:{},vp=viewPage(),q=x=>app
  let at=null;
  if(!$('correct')){if($('poolpill'))at=$('poolpill').parentElement;else if($('cpool'))at=$('cpool').hidden?q('.hero'):q('.sub');else if(vp==='confirm')at=q('.hero');else if($('startturn')||vp==='ready')at=q('h2.upn')||q('.hero');else if(q('[data-watch]'))at=q('.pill.bowlbig')}
  const n=c?(st.page==='pregame'?st.poolCount:st.remaining)||0:S.started?S.remaining.length+(S.current?1:0):S.pool.length;
- const cap=c?st.cap?.t:(S.maxPool===Infinity?0:S.maxPool),lv=!n?0:(n>=25||(cap&&n>=cap))?4:n<5?1:n<12?2:3;
+ const cap=c?st.cap?.t:(S.maxPool===Infinity?0:S.maxPool),lv=n>=65?7:n>=45?6:n>=30?5:!n?0:(n>=25||(cap&&n>=cap))?4:n<5?1:n<12?2:3;
  let art=q('.poolart');
  if(art&&(!at||art.dataset.st!=lv)){art.remove();art=null}
  if(at&&!art)at.insertAdjacentHTML('afterend',poolSvg(lv));
@@ -1735,6 +1757,48 @@ const startV=startGame;startGame=()=>{startV();setAllReady(false)};
 function banner(){const h=app.querySelector('.hero h1');if(S.page==='home'&&h&&!h.querySelector('.poolbadge')){h.className='';h.innerHTML='<span class="gold">CELEBRITY</span> <span class="poolbadge">POOL<i>🦆</i></span>'}}
 new MutationObserver(paint).observe(app,{childList:true,subtree:true,characterData:true});
 setInterval(paint,600);
+/* ===== V27: disputes ===== */
+const rg=recordGuess;recordGuess=()=>{const c=S.current&&S.shownAt?S.current:null,logged=rg();if(c)(S.turnLog=S.turnLog||[]).push({c:{...c},who:curPlayer().name,idx:S.turn,round:S.round});return logged};
+const un=undoCorrect;undoCorrect=()=>{const had=S.lastCorrect;un();if(had&&!S.lastCorrect)S.turnLog?.pop()};
+const st27=startTurn;startTurn=()=>{S.turnLog=[];st27()};
+const sg27=startGame;startGame=()=>{S.turnLog=[];sg27()};
+const owner=e=>bare(uname(S.people[e.idx]));
+function disputeModal(html){modalroot.innerHTML=`<div class="modalbg"><div class="modal" id="hostmenu"><h2>Disputes</h2>${html}<button class="btn primary wide" id="dclose">↩ Return to Game</button></div></div>`;$('dclose').onclick=()=>modalroot.innerHTML=''}
+disputes=()=>{const log=S.turnLog||[];disputeModal(log.length?'<p class="sub">Last turn’s correct guesses. Tap one to dispute it.</p>'+log.map((e,i)=>`<button class="btn secondary wide" data-d="${i}">${esc(e.c.name)}<br><span class="tiny">${esc(e.who)}${S.mode==='Teams'?' · '+esc(owner(e)):''}</span></button>`).join(''):'<p class="sub">No correct guesses to dispute from the last turn.</p>');
+ modalroot.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const e=log[+b.dataset.d],n=e.c.name,o=owner(e);modal('Dispute '+n+'?','This will remove 1 point from '+o+' and return '+n+' to the pool.',[['Cancel',()=>disputes()],['Dispute',()=>doDispute(e)]])})};
+function doDispute(e){const log=S.turnLog||[],i=log.indexOf(e);if(i<0||S.page!=='ready'||S.counting)return;
+ log.splice(i,1);S.points[e.idx]=Math.max(0,S.points[e.idx]-1);
+ const p=S.pool.find(x=>x.eid===e.c.eid&&x.name===e.c.name);markGuess(e.c,'Unguessed');S.remaining.push(p||e.c);S.lastCorrect=null;
+ if(S.stats){const g=S.stats.guesses;for(let k=g.length-1;k>=0;k--)if(g[k].name===e.c.name&&g[k].round===e.round){g.splice(k,1);break}
+  const t=[...S.stats.turns].reverse().find(t=>t.idx===e.idx&&t.round===e.round);if(t)t.points=Math.max(0,t.points-1)}
+ S.ev={id:Date.now(),type:'dispute',name:e.c.name,from:owner(e),by:''};render()}
+const fl=flash;flash=ev=>{if(ev?.type!=='dispute')return fl(ev);if(!isClient())return;$('disp')?.remove();const d=document.body.appendChild(document.createElement('div'));d.id='disp';d.setAttribute('role','alert');d.textContent='Host put '+ev.name+' back in the pool and removed 1 point from '+ev.from;setTimeout(()=>d.remove(),3500)};
+
+/* ===== V27: room-wide Woo! splash ===== */
+function woo(){if(S.muted)return;try{const c=ctx(),t=c.currentTime,out=c.createGain();out.gain.value=.5;out.connect(c.destination);
+ const f=c.createBiquadFilter();f.type='bandpass';f.Q.value=3;f.frequency.setValueAtTime(450,t);f.frequency.exponentialRampToValueAtTime(1100,t+.4);f.connect(out);
+ [1,1.01,2].forEach(m=>{const o=c.createOscillator(),g=c.createGain();o.type='sawtooth';o.frequency.setValueAtTime(280*m,t);o.frequency.exponentialRampToValueAtTime(720*m,t+.35);o.frequency.linearRampToValueAtTime(660*m,t+.55);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(m>1.5?.15:.45,t+.08);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g);g.connect(f);o.start(t);o.stop(t+.62)});
+ const len=Math.floor(c.sampleRate*.5),buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);
+ const n=c.createBufferSource(),lp=c.createBiquadFilter();n.buffer=buf;lp.type='lowpass';lp.frequency.setValueAtTime(5000,t+.4);lp.frequency.exponentialRampToValueAtTime(500,t+.9);n.connect(lp);lp.connect(out);n.start(t+.4)}catch(e){}}
+function hostWoo(before){if(S.online&&isHost()&&S.pool.length>before){S.woo=Date.now();woo();publishState()}}
+const oe=onlineEntry;onlineEntry=e=>{const b=S.pool.length;oe(e);hostWoo(b)};
+const sd=saveDraft;saveDraft=()=>{const b=S.pool.length,r=sd();hostWoo(b);return r};
+let wooRoom='',wooSeen=0;
+const cs27=clientSync;clientSync=()=>{cs27();const st=ONL.state;if(!isClient()||!st)return;const w=st.woo||0;if(wooRoom===S.online.code&&w&&w!==wooSeen)woo();wooRoom=S.online.code;wooSeen=w};
+
+/* ===== V27: stages 6-8 (30+, 45+, 65+) ===== */
+function bigPool(st){const C=['#fca5a5','#fde047','#86efac','#f9a8d4','#c4b5fd','#fdba74'],skin=['#fed7aa','#d6a06a','#a16207','#fde1c4'];
+ const head=(x,y,k)=>`<circle cx="${x}" cy="${y}" r="5.5" fill="${skin[k%4]}"/><path d="M${x-5.5} ${y-1}a5.5 5.5 0 0 1 11 0z" fill="${C[k%6]}"/>`;
+ const toy=(e,x,y)=>`<text x="${x}" y="${y}" font-size="18">${e}</text>`;
+ const ball=(x,y)=>`<g class="sw" transform="translate(${x} ${y})"><circle r="9" fill="#fff"/><path d="M0 0V-9A9 9 0 0 1 7.8 4.5z" fill="#ef4444"/><path d="M0 0L-7.8 4.5A9 9 0 0 1-7.8-4.5z" fill="#2563eb"/><circle r="2" fill="#facc15"/></g>`;
+ const sit=(x,y,a,k)=>`<g transform="translate(${x} ${y}) rotate(${a})"><path d="M-3 0v11M3 0v9" stroke="${skin[k%4]}" stroke-width="3" stroke-linecap="round"/><path d="M-6 1v-6q6-6 12 0v6z" fill="${C[(k+2)%6]}"/>${head(0,-10,k)}</g>`;
+ let h='',rows=st===5?[30,54]:[20,37,54,65];
+ rows.forEach((y,r)=>{for(let x=24+(r%2)*9,k=r*5;x<290;x+=st===5?21:18,k++)h+=`<g class="sw" style="animation-delay:-${k%5*.4}s"><path d="M${x-9} ${y+5}q9 7 18 0" fill="none" stroke="${skin[k%4]}" stroke-width="3" stroke-linecap="round"/>${head(x,y,k)}</g>`});
+ h+=toy('🦆',60,50)+toy('🦆',196,32)+toy('🦆',120,66)+ball(248,45);
+ if(st>5)h+=toy('🦩',262,30)+toy('🦩',30,34)+toy('🛟',150,44)+[[52,14],[228,62]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="15" ry="7" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>`).join('')+[44,108,214].map((x,k)=>sit(x,7,0,k)).join('')+[76,170,262].map((x,k)=>sit(x,69,180,k+3)).join('');
+ if(st>6){h+=[76,146,180,252].map((x,k)=>sit(x,7,0,k+1)).join('')+[36,122,216].map((x,k)=>sit(x,69,180,k)).join('')+[22,40,58].map((y,k)=>sit(7,y,-90,k+2)+sit(313,y,90,k+4)).join('')+toy('🦆',92,28)+toy('🛟',218,50)+toy('🦩',78,68)+ball(132,24)+ball(286,58);
+  h+=[[66,40],[160,18],[232,34],[108,56],[270,56]].map(([x,y],k)=>`<circle class="wave" style="animation-delay:-${k*.35}s" cx="${x}" cy="${y}" r="12" fill="none" stroke="#fff" stroke-width="2"/>`).join('')}
+ return `<svg class="poolart" data-st="${st}" viewBox="-14 -16 348 108" role="img" aria-label="Swimming pool, fill level ${st+1} of 8"><rect x="-14" y="-16" width="348" height="108" rx="16" fill="#e0f2fe"/><rect x="7" y="7" width="306" height="62" rx="9" fill="#06b6d4" stroke="#0284c7" stroke-width="4"/><path class="rip" d="M24 18q8-5 16 0t16 0M118 62q8-5 16 0t16 0M214 20q8-5 16 0t16 0" fill="none" stroke="#cffafe" stroke-width="2"/>${h}</svg>`}
 banner();paint();
 })();
 </script>
