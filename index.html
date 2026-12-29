@@ -202,7 +202,7 @@ body.spectating,body.spectating #live{background:#251b3d!important}body.spectati
 </head>
 <body>
 <header><div class="brand"><span class="spark">✦</span>CELEBRITY <span class="gold">POOL</span></div><div class="wrap"><button class="iconbtn" id="homeBtn">☰ Menu</button><button class="iconbtn" id="muteBtn" aria-label="Toggle sound">🔊</button><button class="iconbtn" id="fsBtn" aria-label="Enter fullscreen" title="Fullscreen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg><span class="fslabel">Fullscreen</span></button></div></header>
-<main id="app"></main><footer role="button" tabindex="0" title="Tap to refresh" style="cursor:pointer">Celebrity Pool V27.7.3 - The Party Guessing Game</footer>
+<main id="app"></main><footer role="button" tabindex="0" title="Tap to refresh" style="cursor:pointer">Celebrity Pool V27.7.4 - The Party Guessing Game</footer>
 <div id="modalroot"></div>
 <script>
 (()=>{
@@ -1630,7 +1630,7 @@ const render0=render;render=()=>{render0();
 const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 let PIC=lsGet('cvip_picon')||ICONS[Math.floor(Math.random()*ICONS.length)],HC=Q,qFocus=!!Q;if(PIC==='👑')PIC='🦆';lsSet('cvip_picon',PIC);
 const localGame=()=>!!(S.online||S.started||S.back),orphan=()=>!localGame()&&RJ;
-homeUI=()=>{let host=orphan()&&RJ.isHost;return`<div class="page"><div class="hero" style="padding:8px"><h1 class="gold">CELEBRITY POOL</h1></div><div class="card"><div class="who"><button class="icopick" id="hicon" aria-label="Change avatar">${PIC}</button><input id="hName" type="text" maxlength="20" placeholder="Enter Name" autocomplete="off" class="${Q?'need':''}" value="${esc(lsGet('cvip_pname'))}"></div></div><button class="btn purplebtn wide" id="hcreate" ${Q&&HC===Q?'disabled':''}>Create Room</button><div class="tiny" id="herr" role="alert" style="min-height:18px;color:#fca5a5"></div><input id="hCode" type="text" maxlength="4" placeholder="CODE" aria-label="Room code" autocomplete="off" autocapitalize="characters" value="${esc(HC)}"><button class="btn primary wide" id="hjoin">Join Room</button><button class="btn bluebtn wide" id="hlocal">Play On One Phone (Pass and Play)</button><button class="btn secondary wide" id="resume" ${localGame()||RJ?'':'disabled'}>▶ ${host?'Resume Game (Host Only)':'Resume'}</button></div>`};
+homeUI=()=>{let host=orphan()&&RJ.isHost;return`<div class="page"><div class="hero" style="padding:8px"><h1 class="gold">CELEBRITY POOL</h1></div><div class="card"><div class="who"><button class="icopick" id="hicon" aria-label="Change avatar">${PIC}</button><input id="hName" type="text" maxlength="20" placeholder="Enter Name" autocomplete="off" class="${Q?'need':''}" value="${esc(lsGet('cvip_pname'))}"></div></div><button class="btn purplebtn wide" id="hcreate" ${HC.trim()?'disabled':''}>Create Room</button><div class="tiny" id="herr" role="alert" style="min-height:18px;color:#fca5a5"></div><input id="hCode" type="text" maxlength="4" placeholder="CODE" aria-label="Room code" autocomplete="off" autocapitalize="characters" value="${esc(HC)}"><button class="btn primary wide" id="hjoin">Join Room</button><button class="btn bluebtn wide" id="hlocal">Play On One Phone (Pass and Play)</button><button class="btn secondary wide" id="resume" ${localGame()||RJ?'':'disabled'}>▶ ${host?'Resume Game (Host Only)':'Resume'}</button></div>`};
 /* leaving a room you are still connected to needs an explicit close first */
 const freshStart=fn=>{if(!S.online)return fn();modal('Close your current room?','Everyone in room '+S.online.code+' will be disconnected.',[['Keep room',()=>{}],['Close it',()=>{closeRoom();fn()}]])};
 async function goOnline(join){const err=t=>{let e=$('herr');if(e)e.textContent=t},name=$('hName').value.trim(),code=HC.trim().toUpperCase();
@@ -1655,7 +1655,7 @@ function editGame(){stop();Object.assign(S,{seed:0,started:false,paused:false,at
 const lobby1=olobbyUI;olobbyUI=()=>lobby1().replace(/<\/div>$/,()=>(S.pool.length?`<button class="btn secondary wide" id="emptybowl">Empty the pool (${S.pool.length} names)</button>`:'')+'</div>');
 const sync1=clientSync;clientSync=()=>{if(ONL.pageKey==='final'&&ONL.state?.page==='pregame')ONL.tally=0;sync1()};
 const render1=render;render=()=>{render1();let on=(i,f)=>{if($(i))$(i).onclick=f};
- if(S.page==='home'){const n=$('hName'),c=$('hCode');n.oninput=()=>{lsSet('cvip_pname',n.value.trim());n.classList.remove('need')};c.oninput=()=>{HC=c.value.toUpperCase();$('hcreate').disabled=!!Q&&HC===Q};
+ if(S.page==='home'){const n=$('hName'),c=$('hCode');n.oninput=()=>{lsSet('cvip_pname',n.value.trim());n.classList.remove('need')};c.oninput=()=>{HC=c.value.toUpperCase();$('hcreate').disabled=!!HC.trim()};
   if(qFocus){qFocus=false;n.focus({preventScroll:true})}
   on('hicon',()=>{modalroot.innerHTML=`<div class="modalbg"><div class="modal icongrid">${ICONS.map(i=>`<button class="icopt ${i===PIC?'sel':''}" data-hi="${i}">${i}</button>`).join('')}</div></div>`;modalroot.querySelectorAll('[data-hi]').forEach(b=>b.onclick=()=>{PIC=b.dataset.hi;lsSet('cvip_picon',PIC);modalroot.innerHTML='';render()});peekRoom()});
   on('hjoin',()=>goOnline(true));on('hcreate',()=>goOnline(false));on('hlocal',()=>freshStart(()=>{newGameReset();S.atFinal=false;S.page='setup';render()}));on('resume',resumeAny)}
@@ -1893,7 +1893,7 @@ $('homeBtn').onclick=()=>isClient()?playerMenu():hostMenu();
 const menuBtnSync=()=>{$('homeBtn').style.display=S.page==='home'&&!localGame()?'none':''};
 const render274=render;render=()=>{render274();menuBtnSync()};menuBtnSync();
 /* footer refresh + update check (works without a service worker) */
-const APP_VER='27.7.3';
+const APP_VER='27.7.4';
 async function hardRefresh(){const f=document.querySelector('footer');try{await fetch(location.href,{cache:'reload'})}catch(e){f.textContent='You’re offline — try again when connected';return}
  try{for(const r of await navigator.serviceWorker?.getRegistrations()||[])await r.unregister()}catch(e){}
  try{for(const k of await caches.keys())await caches.delete(k)}catch(e){}
