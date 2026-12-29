@@ -188,7 +188,8 @@ body.spectating,body.spectating #live{background:#251b3d!important}body.spectati
 .live h2.upn.upbox{padding:12px 10px 14px}
 .upbox .upwho,.upnext b{line-height:1.35;padding-bottom:3px}
 .upwrap .leftcount{text-align:center;margin:0 0 6px}
-.recapbtn{display:block;width:100%;background:none;border:0;color:inherit;font:inherit;font-weight:800;padding:10px 0;min-height:44px;cursor:pointer}
+.recapbtn{display:block;width:100%;background:#1e3a5f;border:1.5px solid #38bdf8;border-radius:12px;color:#e0f2fe;font:inherit;font-weight:800;padding:10px 12px;margin:10px 0 6px;min-height:46px;cursor:pointer;box-shadow:0 3px 0 #0c4a6e}
+.recapbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #0c4a6e}
 .recap{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .25s ease,visibility .25s}
 .recap.open{grid-template-rows:1fr;visibility:visible}
 .recap>div{overflow:hidden;min-height:0}
@@ -201,7 +202,7 @@ body.spectating,body.spectating #live{background:#251b3d!important}body.spectati
 </head>
 <body>
 <header><div class="brand"><span class="spark">✦</span>CELEBRITY <span class="gold">POOL</span></div><div class="wrap"><button class="iconbtn" id="homeBtn">☰ Menu</button><button class="iconbtn" id="muteBtn" aria-label="Toggle sound">🔊</button><button class="iconbtn" id="fsBtn" aria-label="Enter fullscreen" title="Fullscreen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg><span class="fslabel">Fullscreen</span></button></div></header>
-<main id="app"></main><footer role="button" tabindex="0" title="Tap to refresh" style="cursor:pointer">Celebrity Pool V27.7 - The Party Guessing Game</footer>
+<main id="app"></main><footer role="button" tabindex="0" title="Tap to refresh" style="cursor:pointer">Celebrity Pool V27.7.1 - The Party Guessing Game</footer>
 <div id="modalroot"></div>
 <script>
 (()=>{
@@ -1891,7 +1892,7 @@ $('homeBtn').onclick=()=>isClient()?playerMenu():hostMenu();
 const menuBtnSync=()=>{$('homeBtn').style.display=S.page==='home'&&!localGame()?'none':''};
 const render274=render;render=()=>{render274();menuBtnSync()};menuBtnSync();
 /* footer refresh + update check (works without a service worker) */
-const APP_VER='27.7';
+const APP_VER='27.7.1';
 async function hardRefresh(){const f=document.querySelector('footer');try{await fetch(location.href,{cache:'reload'})}catch(e){f.textContent='You’re offline — try again when connected';return}
  try{for(const r of await navigator.serviceWorker?.getRegistrations()||[])await r.unregister()}catch(e){}
  try{for(const k of await caches.keys())await caches.delete(k)}catch(e){}
