@@ -184,11 +184,24 @@ body.spectating,body.spectating #live{background:#251b3d!important}body.spectati
 .banslot,[data-watch] .banslot{height:86px;min-height:86px;overflow:hidden}
 .banslot>div{line-height:1.2;max-height:86px;overflow:hidden}
 #hcreate:disabled{opacity:.35;filter:grayscale(1);cursor:default}
+/* V27.7 */
+.live h2.upn.upbox{padding:12px 10px 14px}
+.upbox .upwho,.upnext b{line-height:1.35;padding-bottom:3px}
+.upwrap .leftcount{text-align:center;margin:0 0 6px}
+.recapbtn{display:block;width:100%;background:none;border:0;color:inherit;font:inherit;font-weight:800;padding:10px 0;min-height:44px;cursor:pointer}
+.recap{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .25s ease,visibility .25s}
+.recap.open{grid-template-rows:1fr;visibility:visible}
+.recap>div{overflow:hidden;min-height:0}
+.recaprow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-top:1px solid #334155;text-align:left}
+.recaprow>span{min-width:0;overflow-wrap:anywhere}
+.recaprow b.celebrity{all:unset;font-size:16px;font-weight:800}
+.recaprow .ready{background:#92400e;margin-left:6px;white-space:nowrap;display:inline-block}
+@media (prefers-reduced-motion:reduce){.recap{transition:none}}
 </style>
 </head>
 <body>
 <header><div class="brand"><span class="spark">✦</span>CELEBRITY <span class="gold">POOL</span></div><div class="wrap"><button class="iconbtn" id="homeBtn">☰ Menu</button><button class="iconbtn" id="muteBtn" aria-label="Toggle sound">🔊</button><button class="iconbtn" id="fsBtn" aria-label="Enter fullscreen" title="Fullscreen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg><span class="fslabel">Fullscreen</span></button></div></header>
-<main id="app"></main><footer role="button" tabindex="0" title="Tap to refresh" style="cursor:pointer">Celebrity Pool V27.6.2 - The Party Guessing Game</footer>
+<main id="app"></main><footer role="button" tabindex="0" title="Tap to refresh" style="cursor:pointer">Celebrity Pool V27.7 - The Party Guessing Game</footer>
 <div id="modalroot"></div>
 <script>
 (()=>{
@@ -1550,7 +1563,7 @@ function roleBox(ready){if(!S.online)return ready?'<div class="role give"><b>You
  let i=info(),n=esc(i.a.player||''),R={give:ready?["You're giving clues!",'Get ready to describe the celebrities without saying their name.']:null,guess:['Listen &amp; guess!','Listen to '+n+' and shout out your guesses!'],other:["Other team's turn — don't guess!",'Sit tight and watch '+n+' give clues.'],spec:['Spectating','Enjoy the show!']}[i.role];
  return R?`<div class="role ${i.role}"><b>${R[0]}</b>${R[1]}</div>`:''}
 readyView=(v,r)=>{r=r||{you:true,host:true};let ic=v.icon;if(S.online){let i=info();ic=(ONL.roster||{})[i.a.cid]?.icon||v.icon}
- return`<div class="page live">${strip()}${v.teams?`<div class="banner" style="background:${v.color}">${esc(turnLabel(v.team))}</div>`:''}<h2 class="upn upbox" style="border-color:${v.color};--len:${[...String(v.player)].length+5}"><span class="uplbl">Up Next:</span><span class="upwho">${ic} ${esc(v.player)}</span><span class="leftcount">🛟 ${v.remaining} left in pool</span></h2>${roleBox(true)}<div class="card"><div class="row"><span>Round ${v.round}</span><b>${v.dur}s</b></div><div class="row"><span>Bonus skips / clues</span><b>${v.hs} / ${v.hc}</b></div><div class="row"><span>${v.skipLbl}</span><b>${v.skipVal}</b></div><div class="row"><span>${v.clueLbl}</span><b>${v.clueVal}</b></div></div>${readyBtns(v,r)}</div>`};
+ return`<div class="page live">${strip()}${v.teams?`<div class="banner" style="background:${v.color}">${esc(turnLabel(v.team))}</div>`:''}<div class="upwrap"><h2 class="upn upbox" style="border-color:${v.color};--len:${[...String(v.player)].length+5}"><span class="uplbl">Up Next:</span><span class="upwho">${ic} ${esc(v.player)}</span></h2><div class="leftcount">🛟 ${v.remaining} left in pool</div></div>${roleBox(true)}<div class="card"><div class="row"><span>Round ${v.round}</span><b>${v.dur}s</b></div><div class="row"><span>Bonus skips / clues</span><b>${v.hs} / ${v.hc}</b></div><div class="row"><span>${v.skipLbl}</span><b>${v.skipVal}</b></div><div class="row"><span>${v.clueLbl}</span><b>${v.clueVal}</b></div></div>${readyBtns(v,r)}</div>`};
 const activeView0=activeView;activeView=v=>activeView0(v).replace('<div class="page live">','<div class="page live">'+strip());
 const watch0=watchView;watchView=w=>{let i=info(),used=(ONL.lk||{})[i.tid]||0,btn=i.role==='other'||i.role==='spec'||(!i.tm&&i.role==='guess')?`<button class="btn likebtn wide" data-like ${used>=3?'disabled':''}>👍 Give ${esc(i.a.player)} a like</button>`:'';
  return watch0(w).replace('<div class="page live vcenter">','<div class="page live vcenter" data-watch>'+strip()+roleBox()+btn+liveBtn()+'<div class="banslot">'+banHTML()+'</div>').replace('is giving clues — listen and guess!','is giving clues')};
@@ -1761,7 +1774,7 @@ function paint(){const c=isClient(),st=c?ONL.state||{}:{},vp=viewPage(),q=x=>app
  setText(rp,spec?'✓ Ready to Spectate':'✓ Ready to Play');
  if(['POOL CHAMPIONS','THE POOL IS READY'].includes(q('h1.gold')?.textContent)){let e=q('.emblem');if(e&&!e.querySelector('svg'))e.innerHTML=TROPHY}
  let at=null;
- if(!$('correct')){if($('poolpill'))at=$('poolpill').parentElement;else if($('cpool'))at=$('cpool').hidden?q('.hero'):q('.sub');else if(vp==='confirm')at=q('.hero');else if($('startturn')||vp==='ready')at=q('h2.upn')||q('.hero');else if(q('[data-watch]'))at=q('.pill.bowlbig')}
+ if(!$('correct')){if($('poolpill'))at=$('poolpill').parentElement;else if($('cpool'))at=$('cpool').hidden?q('.hero'):q('.sub');else if(vp==='confirm')at=q('.hero');else if($('startturn')||vp==='ready')at=q('.upwrap')||q('h2.upn')||q('.hero');else if(q('[data-watch]'))at=q('.pill.bowlbig')}
  const n=c?(st.page==='pregame'?st.poolCount:st.remaining)||0:S.started?S.remaining.length+(S.current?1:0):S.pool.length;
  if(!c&&!n&&!S.started)S.seed=0;
  const count=Math.min(n,150),seed=!count?0:c?st.seed||1:poolSeed(),key=count+'-'+seed;
@@ -1878,7 +1891,7 @@ $('homeBtn').onclick=()=>isClient()?playerMenu():hostMenu();
 const menuBtnSync=()=>{$('homeBtn').style.display=S.page==='home'&&!localGame()?'none':''};
 const render274=render;render=()=>{render274();menuBtnSync()};menuBtnSync();
 /* footer refresh + update check (works without a service worker) */
-const APP_VER='27.6.2';
+const APP_VER='27.7';
 async function hardRefresh(){const f=document.querySelector('footer');try{await fetch(location.href,{cache:'reload'})}catch(e){f.textContent='You’re offline — try again when connected';return}
  try{for(const r of await navigator.serviceWorker?.getRegistrations()||[])await r.unregister()}catch(e){}
  try{for(const k of await caches.keys())await caches.delete(k)}catch(e){}
@@ -1891,6 +1904,21 @@ async function checkUpdate(){if(!/^https?:/.test(location.protocol)||Date.now()-
   if(S.page==='home'&&!localGame()&&!modalroot.innerHTML&&document.activeElement?.tagName!=='INPUT'&&sessionStorage.getItem('cp_upd')!==v){sessionStorage.setItem('cp_upd',v);hardRefresh()}
   else document.querySelector('footer').textContent='Update available — tap here to refresh'}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});checkUpdate();
+/* ===== V27.7: turn recap ===== */
+const secs=()=>S.shownAt?Math.round((Date.now()-S.shownAt)/100)/10:0;
+const rg277=recordGuess;recordGuess=()=>{if(S.current&&S.shownAt)(S.recap=S.recap||[]).push({ok:true,name:S.current.name,s:secs(),clue:!!S.shown});return rg277()};
+const rs277=recordSkip;recordSkip=()=>{if(S.current)(S.recap=S.recap||[]).push({ok:false,s:secs(),clue:!!S.shown});rs277()};
+/* undo drops the entry and carries on that card's clock */
+const un277=undoCorrect;undoCorrect=()=>{const had=S.lastCorrect;un277();if(had&&!S.lastCorrect){const e=S.recap?.pop();if(e){S.shownAt=Date.now()-e.s*1000;saveGame()}}};
+const st277=startTurn;startTurn=()=>{S.recap=[];st277()};
+const et277=endTurn;endTurn=()=>{et277();S.summary.recap=S.recap||[];S.summary.rid=Date.now();render()};
+let recapOpen=null;
+function withRecap(html,sm){if(!sm)return html;const list=sm.recap||[],open=recapOpen===sm.rid;
+ const rows=list.map(e=>`<div class="recaprow"><span>${e.ok?'✅ <b class="celebrity">'+esc(e.name)+'</b>':'⏭ Celebrity skipped'}${e.clue?'<span class="ready">Clue used</span>':''}</span><span class="tiny">${+e.s}s</span></div>`).join('')||'<p class="sub">Nothing was guessed or skipped.</p>';
+ return html.replace(/<p class="sub">(\d+ correct answers? this turn)\.<\/p>/,(m,t)=>`<button type="button" class="recapbtn" data-recap="${+sm.rid}" aria-expanded="${open}">${t} <span>${open?'▴':'▾'}</span></button><div class="recap${open?' open':''}"><div>${rows}</div></div>`)}
+const sum277=summaryUI;summaryUI=()=>withRecap(sum277(),S.summary);
+const cs277=clientSummary;clientSummary=st=>withRecap(cs277(st),st.summary);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-recap]');if(!b)return;const open=!b.nextElementSibling.classList.contains('open');recapOpen=open?+b.dataset.recap:null;b.nextElementSibling.classList.toggle('open',open);b.setAttribute('aria-expanded',open);b.querySelector('span').textContent=open?'▴':'▾'});
 })();
 </script>
 </body>
