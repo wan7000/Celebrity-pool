@@ -178,7 +178,7 @@ body.spectating,body.spectating #live{background:#251b3d!important}body.spectati
 </head>
 <body>
 <header><div class="brand"><span class="spark">✦</span>CELEBRITY <span class="gold">POOL</span></div><div class="wrap"><button class="iconbtn" id="homeBtn">☰ Menu</button><button class="iconbtn" id="muteBtn" aria-label="Toggle sound">🔊</button><button class="iconbtn" id="fsBtn" aria-label="Enter fullscreen" title="Fullscreen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg><span class="fslabel">Fullscreen</span></button></div></header>
-<main id="app"></main><footer role="button" tabindex="0" title="Tap to refresh" style="cursor:pointer">Celebrity Pool V27.4 - The Party Guessing Game</footer>
+<main id="app"></main><footer role="button" tabindex="0" title="Tap to refresh" style="cursor:pointer">Celebrity Pool V27.4.1 - The Party Guessing Game</footer>
 <div id="modalroot"></div>
 <script>
 (()=>{
@@ -1238,7 +1238,7 @@ window.addEventListener('popstate',()=>{if(!guardActive())return;try{history.pus
  modal('Exit game?','Are you sure you want to exit? Current game progress will be lost.',[['Stay',()=>{}],['Yes, exit',()=>{S.exiting=true;location.reload()}]])});
 /* 3-2-1 countdown before a turn */
 function countdown(){if(S.counting)return;S.counting=true;S.cdStart=Date.now()+(S.online?600:0);if(S.online)publishState();let ov=document.createElement('div');ov.className='cdbg';ov.id='cdOverlay';document.body.appendChild(ov);let i=0,pl=curPlayer(),pp=S.people[S.turn],head='<div class="tiny" style="letter-spacing:3px">ROUND '+S.round+'</div><div class="cdname" style="color:'+pp.color+'">'+pp.icon+' '+esc(pl.name)+'</div>'+(S.mode==='Teams'?'<div class="tiny">'+esc(pp.name)+'</div>':'');
- function step(){if(!S.counting){ov.remove();return}if(i>=3){ov.remove();S.counting=false;startTurn();beep('ping');return}ov.innerHTML=head+'<div class="cdnum">'+(3-i)+'</div>';beep('tick');i++;setTimeout(step,Math.max(0,S.cdStart+i*1000-Date.now()))}
+ function step(){if(!S.counting||!ov.isConnected){ov.remove();return}if(i>=3){ov.remove();S.counting=false;startTurn();beep('ping');return}ov.innerHTML=head+'<div class="cdnum">'+(3-i)+'</div>';beep('tick');i++;setTimeout(step,Math.max(0,S.cdStart+i*1000-Date.now()))}
  ov.innerHTML=head;setTimeout(step,Math.max(0,S.cdStart-Date.now()))}
 /* storage: last settings, favourites, save & restore */
 const infRep=(k,v)=>v===Infinity?{__inf:1}:v,infRev=(k,v)=>v&&v.__inf?Infinity:v;
@@ -1522,7 +1522,7 @@ function rebuild(){const L=rosterList(),tm=S.mode==='Teams',old=S.people,P=S.pla
   old.forEach((p,i)=>{if(!rows.some(r=>r.i===i))S.bench[P[p.members[0]].cid]={points:S.points[i],rot:S.rot[i],gameSkips:S.gameSkips[i],gameClues:S.gameClues[i],handicaps:S.handicaps[i]}})}
  let id=0,players=[];S.people=rows.map((r,i)=>({...r.p,name:tm?S.teamNames[i]:null,members:r.g.map(q=>{players.push({id,name:bare(q.name),cid:q.cid});return id++})}));
  for(let [k,d] of [['points',0],['rot',0],['gameSkips',S.skips],['gameClues',S.clues],['handicaps',{extra:0,skips:0,clues:0}]])S[k]=rows.map(r=>r.i<0?S.bench[r.g[0].cid]?.[k]??d:S[k][r.i]??d);
- S.players=players;S.count=rows.length;let t=S.people.findIndex(p=>p.icon===turnP.icon&&p.color===turnP.color);S.turn=t<0?S.turn%rows.length:t;
+ S.players=players;S.count=rows.length;let t=S.people.findIndex(p=>p.icon===turnP.icon&&p.color===turnP.color);S.turn=t>=0?t:['summary','timesup'].includes(S.page)?(S.turn-1+rows.length)%rows.length:S.turn%rows.length;
  if(tm){let k=S.people[S.turn].members.findIndex(m=>players[m].cid===curC);if(k>=0)S.rot[S.turn]=k}
  let spec=L.filter(q=>q.team===-1);S.specCount=spec.length;S.specNames=spec.map(q=>q.name);S.specCids=spec.map(q=>q.cid);
  ONL.eid={};players.forEach(p=>ONL.eid[p.cid]=p.id);spec.forEach((q,k)=>ONL.eid[q.cid]=players.length+k);
@@ -1846,8 +1846,7 @@ function toReady(){killCountdown();if(S.page==='rules')restoreRules();
  if(['timesup','summary'].includes(S.page)||(S.page==='stats'&&S.statsBack==='summary'))return nextTurn();
  if(S.page==='active'){recordTurn();returnCurrent()}if(S.page!=='ready'){S.page='ready';render()}}
 function stopFirst(fn){if(!(S.counting||S.page==='active'))return fn();modal('Stop this turn?','The turn stops, points already scored are kept, and the same player can start again.',[['Keep playing',()=>{}],['Stop turn',()=>{toReady();fn()}]])}
-function openStats(){if(S.page==='final'){S.statsBack='final';S.page='stats';return render()}
- if(!(S.counting||S.page==='active')){if(S.page!=='stats'){S.statsBack=S.page;S.page='stats';render()}return}
+function openStats(){if(!(S.counting||['active','timesup','summary','final'].includes(S.page))){if(S.page!=='stats'){S.statsBack=S.page;S.page='stats';render()}return}
  closeLive();const d=document.body.appendChild(document.createElement('div'));d.id='live';const draw=()=>{const h=liveHTML();if(d._h!==h)d.innerHTML=d._h=h};draw();closeLive.t=setInterval(draw,700)}
 var menuPage;
 function showMenu(title,items){menuPage=viewPage();modalroot.innerHTML=`<div class="modalbg"><div class="modal" id="hostmenu"><h2>${title}</h2>${items.map((x,i)=>`<button class="btn ${x[1]} wide" data-h="${i}" ${x[3]?`data-x="${x[3]}"`:''} ${x[2]?'':'disabled style="opacity:.4"'}>${x[0]}</button>`).join('')}</div></div>`;
@@ -1870,7 +1869,7 @@ $('homeBtn').onclick=()=>isClient()?playerMenu():hostMenu();
 const menuBtnSync=()=>{$('homeBtn').style.display=S.page==='home'&&!localGame()?'none':''};
 const render274=render;render=()=>{render274();menuBtnSync()};menuBtnSync();
 /* footer refresh + update check (works without a service worker) */
-const APP_VER='27.4';
+const APP_VER='27.4.1';
 async function hardRefresh(){const f=document.querySelector('footer');try{await fetch(location.href,{cache:'reload'})}catch(e){f.textContent='You’re offline — try again when connected';return}
  try{for(const r of await navigator.serviceWorker?.getRegistrations()||[])await r.unregister()}catch(e){}
  try{for(const k of await caches.keys())await caches.delete(k)}catch(e){}
