@@ -19,7 +19,10 @@ const any={src,sizes:'512x512',type:'image/svg+xml',purpose:'any'};
 const img=new Image();img.onload=()=>{try{const png=n=>{const c=document.createElement('canvas');c.width=c.height=n;c.getContext('2d').drawImage(img,0,0,n,n);return c.toDataURL('image/png')};
 const big=png(512);link('apple-touch-icon',png(180));manifest([{src:png(192),sizes:'192x192',type:'image/png'},{src:big,sizes:'512x512',type:'image/png'},any])}catch(e){manifest([any])}};img.onerror=()=>manifest([any]);img.src=src;
 /* most browsers refuse blob: service workers; the game works the same without one */
-try{if('serviceWorker' in navigator){const u=URL.createObjectURL(new Blob(["self.addEventListener('fetch',()=>{})"],{type:'text/javascript'}));navigator.serviceWorker.register(u).catch(()=>{})}}catch(e){}
+try{if('serviceWorker' in navigator){const sw=`self.addEventListener('install',()=>self.skipWaiting());
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',e=>{const r=e.request;if(r.mode!=='navigate')return;e.respondWith(fetch(r,{cache:'no-store'}).then(n=>{const c=n.clone();caches.open('celebrity-pool').then(x=>x.put(r,c));return n}).catch(()=>caches.match(r)))})`;
+navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw],{type:'text/javascript'}))).catch(()=>{})}}catch(e){}
 })();
 </script>
 <title>Celebrity Pool — Pass & Play</title>
@@ -157,6 +160,7 @@ body.spectating,body.spectating #live{background:#251b3d!important}body.spectati
 @media (prefers-reduced-motion:reduce){.poolbadge,.poolbadge i,.poolart *{animation:none!important}}
 #startturn{background:linear-gradient(110deg,#fde68a,#f59e0b);color:#321800;border:0}
 /* V27 */
+.btn.readyup{background:linear-gradient(110deg,#fef08a,#facc15,#eab308);color:#422006;font-size:22px}
 @media (display-mode:standalone){body>header{padding-top:max(12px,env(safe-area-inset-top,0px))}}
 #disp{position:fixed;z-index:60;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));padding:16px;border-radius:16px;background:linear-gradient(110deg,#f59e0b,#dc2626);border:3px solid #fde68a;color:#fff;font-weight:900;font-size:18px;text-align:center;text-shadow:0 1px 3px #000a;box-shadow:0 12px 30px #000a}
 .poolart .wave{transform-box:fill-box;transform-origin:center;animation:wave 1.8s ease-out infinite}.poolart .drift{animation:drift 5s ease-in-out infinite}@keyframes drift{50%{transform:translateY(1.5px)}}
@@ -173,8 +177,8 @@ body.spectating,body.spectating #live{background:#251b3d!important}body.spectati
 </style>
 </head>
 <body>
-<header><div class="brand"><span class="spark">✦</span>CELEBRITY <span class="gold">POOL</span></div><div class="wrap"><button class="iconbtn" id="homeBtn">⌂ Home</button><button class="iconbtn" id="muteBtn" aria-label="Toggle sound">🔊</button><button class="iconbtn" id="fsBtn" aria-label="Enter fullscreen" title="Fullscreen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg><span class="fslabel">Fullscreen</span></button></div></header>
-<main id="app"></main><footer>Celebrity Pool V27.3.1 - The Party Guessing Game</footer>
+<header><div class="brand"><span class="spark">✦</span>CELEBRITY <span class="gold">POOL</span></div><div class="wrap"><button class="iconbtn" id="homeBtn">☰ Menu</button><button class="iconbtn" id="muteBtn" aria-label="Toggle sound">🔊</button><button class="iconbtn" id="fsBtn" aria-label="Enter fullscreen" title="Fullscreen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg><span class="fslabel">Fullscreen</span></button></div></header>
+<main id="app"></main><footer role="button" tabindex="0" title="Tap to refresh" style="cursor:pointer">Celebrity Pool V27.4 - The Party Guessing Game</footer>
 <div id="modalroot"></div>
 <script>
 (()=>{
@@ -1098,7 +1102,7 @@ function passUI(){let auto=S.pool.filter(e=>!e.custom).length;return `<div class
 function readyTag(id){if(!S.online)return '';let n=S.players.length,c=id<n?S.players[id].cid:(S.specCids||[])[id-n],p=(ONL.roster||{})[c];return p&&p.ready&&p.online!==false?' <span class="ready">Ready</span>':''}
 function confirmUI(){return `<div class="page live"><div class="hero"><div class="emblem">🏆</div><h1 class="gold">THE POOL IS READY</h1><p class="sub">Gather everyone before starting.</p></div><div class="card"><div class="row"><span class="sub">Total names in pool</span><span class="score">${S.pool.length}</span></div><div class="divider"></div><div class="row"><span class="sub">Mode</span><b>${S.mode}</b></div><div class="row"><span class="sub">Teams / players</span><b>${S.people.length}</b></div><div class="row"><span class="sub">Turn duration</span><b>${S.duration}s</b></div></div><div class="card" style="flex:1 0 auto"><h3>ENTRIES BY PLAYER</h3>${entrants().map(p=>`<div class="row" data-edit style="padding:3px 0;border-bottom:1px solid #334155"><span>${pic(p.id)} ${esc(p.name)}${p.spec?' (spectator)':''}${readyTag(p.id)}</span><b>${S.pool.filter(e=>e.custom&&e.by===p.id).length}</b></div>`).join('')}${S.pool.some(e=>!e.custom)?`<div class="row" style="padding:3px 0"><span>Auto-filled</span><b>${S.pool.filter(e=>!e.custom).length}</b></div>`:''}</div><button class="btn primary wide" id="startgame">🏆 START GAME NOW</button><button class="btn secondary wide" id="addagain">← BACK TO ADD MORE</button></div>`}
 function upNextHTML(){if(!S.remaining.length)return '';let ni=(S.turn+1)%S.people.length,p=S.people[ni],tm=S.mode==='Teams',pl=tm?S.players[p.members[(S.rot[ni]||0)%p.members.length]]:S.players[p.members[0]];return `<div class="upnext" style="border-color:${p.color}">Up Next: <b>${p.icon} ${esc(pl.name)}</b>${tm?` <span class="tiny">(${esc(p.name)})</span>`:''} <span class="tiny">· ROUND ${ni===0?S.round+1:S.round}</span><span class="leftcount">🛟 ${S.remaining.length} left in pool</span></div>`}
-function summaryUI(){let tally=S.people.map((p,i)=>({...p,name:uname(p),points:S.points[i]})).sort((a,b)=>b.points-a.points);return `<div class="page live"><div class="hero"><div class="emblem">⏱️</div><h1 class="gold">TIME'S UP!</h1><h2>TURN COMPLETE</h2>${S.online?'':'<p class="sub">Pass the phone to the next player.</p>'}</div><div class="card"><div class="row"><b>${S.summary.icon} ${esc(S.summary.name)}</b><span class="score">+${S.summary.gained}</span></div><div class="tiny">ROUND ${S.summary.round||S.round}${S.mode==='Teams'&&S.summary.player?' · '+esc(S.summary.player)+"'s go":''}</div><p class="sub">${S.summary.gained} correct answer${S.summary.gained===1?'':'s'} this turn.</p></div><div class="card" style="flex:1 0 auto"><div class="row" style="margin-bottom:8px"><h3>📊 SCORES SO FAR</h3><span class="pill bowlbig">🛟 ${S.remaining.length} left in pool</span></div>${tally.map((p,i)=>`<div class="row" style="padding:10px 0;${i<tally.length-1?'border-bottom:1px solid #334155':''}"><b style="color:${p.color}">${i===0&&p.points>0?'🥇 ':''}${p.icon} ${esc(p.name)}</b><span class="score" style="font-size:24px">${p.points}</span></div>`).join('')}</div>${upNextHTML()}<div class="actions" style="grid-template-columns:1.5fr 1fr"><button class="btn primary action" id="nextturn">NEXT PLAYER →</button><button class="btn danger action" id="endgame">END GAME</button></div></div>`}
+function summaryUI(){let tally=S.people.map((p,i)=>({...p,name:uname(p),points:S.points[i]})).sort((a,b)=>b.points-a.points);return `<div class="page live"><div class="hero"><div class="emblem">⏱️</div><h1 class="gold">TIME'S UP!</h1><h2>TURN COMPLETE</h2>${S.online?'':'<p class="sub">Pass the phone to the next player.</p>'}</div><div class="card"><div class="row"><b>${S.summary.icon} ${esc(S.summary.name)}</b><span class="score">+${S.summary.gained}</span></div><div class="tiny">ROUND ${S.summary.round||S.round}${S.mode==='Teams'&&S.summary.player?' · '+esc(S.summary.player)+"'s go":''}</div><p class="sub">${S.summary.gained} correct answer${S.summary.gained===1?'':'s'} this turn.</p></div><div class="card" style="flex:1 0 auto"><div class="row" style="margin-bottom:8px"><h3>📊 SCORES SO FAR</h3><span class="pill bowlbig">🛟 ${S.remaining.length} left in pool</span></div>${tally.map((p,i)=>`<div class="row" style="padding:10px 0;${i<tally.length-1?'border-bottom:1px solid #334155':''}"><b style="color:${p.color}">${i===0&&p.points>0?'🥇 ':''}${p.icon} ${esc(p.name)}</b><span class="score" style="font-size:24px">${p.points}</span></div>`).join('')}</div>${upNextHTML()}<div class="actions" style="grid-template-columns:1fr"><button class="btn primary action" id="nextturn">NEXT PLAYER →</button></div></div>`}
 function markGuess(c,who){let e=S.pool.find(x=>x.eid===c?.eid&&x.name===c.name);if(e)e.guessedBy=who;if(c)c.guessedBy=who}
 function recordGuess(){if(S.current&&S.shownAt)markGuess(S.current,curPlayer().name);if(S.stats&&S.current&&S.shownAt){S.stats.guesses.push({name:S.current.name,who:curPlayer().name,team:S.mode==='Teams'?S.people[S.turn].name:'',icon:S.people[S.turn].icon,ms:Date.now()-S.shownAt,round:S.round});return true}return false}
 function recordSkip(){if(!S.stats||!S.current)return;S.turnSkipCount=(S.turnSkipCount||0)+1;let k=S.current.name,o=S.stats.skipCounts[k];if(typeof o==='number')o={n:o,rounds:[]};if(!o)o={n:0,rounds:[]};o.n++;o.rounds.push(S.round);S.stats.skipCounts[k]=o}
@@ -1207,8 +1211,6 @@ on('share',shareResults);
 on('saverules',()=>modal('Save rule changes?','The new rules will apply to the next turn and the game resumes.',[['Keep editing',()=>{}],['Yes, save & resume',()=>{applyRules();resumeGame()}]]));
 on('cancelrules',()=>modal('Cancel changes?','Your rule changes will be discarded and the game resumes as it was.',[['Keep editing',()=>{}],['Yes, cancel & resume',()=>{restoreRules();resumeGame()}]]));
 }
-$('homeBtn').onclick=()=>{if(isClient()){modal('Leave room?','Are you sure you want to leave this room?',[['Stay',()=>{}],['Leave',leaveRoom]]);return}if(S.page==='home'&&!S.online&&!localGame()){goHome();return}hostHomeMenu()};
-function hostHomeMenu(){modal('Home','Go Home keeps your game so you can resume it. End Game and Close Room removes it for everyone.',[['Cancel',()=>{}],['Go Home',()=>{if(S.page==='home')return;if(S.page==='rules')restoreRules();if(S.started)S.paused=true;goHome()}],['End Game and Close Room',()=>modal('Close the room?','This ends the game, sends all connected players home and cannot be undone.',[['Cancel',()=>{}],['Close Room',()=>{stop();S.counting=false;$('cdOverlay')?.remove();S.draft=[];S.lastCorrect=null;closeRoom()}]])]])}
 $('muteBtn').onclick=()=>{S.muted=!S.muted;$('muteBtn').textContent=S.muted?'🔇':'🔊'};
 
 /* on-screen keyboard: only adds bottom padding; never forces scrolling */
@@ -1236,7 +1238,7 @@ window.addEventListener('popstate',()=>{if(!guardActive())return;try{history.pus
  modal('Exit game?','Are you sure you want to exit? Current game progress will be lost.',[['Stay',()=>{}],['Yes, exit',()=>{S.exiting=true;location.reload()}]])});
 /* 3-2-1 countdown before a turn */
 function countdown(){if(S.counting)return;S.counting=true;S.cdStart=Date.now()+(S.online?600:0);if(S.online)publishState();let ov=document.createElement('div');ov.className='cdbg';ov.id='cdOverlay';document.body.appendChild(ov);let i=0,pl=curPlayer(),pp=S.people[S.turn],head='<div class="tiny" style="letter-spacing:3px">ROUND '+S.round+'</div><div class="cdname" style="color:'+pp.color+'">'+pp.icon+' '+esc(pl.name)+'</div>'+(S.mode==='Teams'?'<div class="tiny">'+esc(pp.name)+'</div>':'');
- function step(){if(i>=3){ov.remove();S.counting=false;startTurn();beep('ping');return}ov.innerHTML=head+'<div class="cdnum">'+(3-i)+'</div>';beep('tick');i++;setTimeout(step,Math.max(0,S.cdStart+i*1000-Date.now()))}
+ function step(){if(!S.counting){ov.remove();return}if(i>=3){ov.remove();S.counting=false;startTurn();beep('ping');return}ov.innerHTML=head+'<div class="cdnum">'+(3-i)+'</div>';beep('tick');i++;setTimeout(step,Math.max(0,S.cdStart+i*1000-Date.now()))}
  ov.innerHTML=head;setTimeout(step,Math.max(0,S.cdStart-Date.now()))}
 /* storage: last settings, favourites, save & restore */
 const infRep=(k,v)=>v===Infinity?{__inf:1}:v,infRev=(k,v)=>v&&v.__inf?Infinity:v;
@@ -1339,7 +1341,8 @@ function onlineEntry(e){if(!isHost()||S.started||!e||!e.name||capMsg(ONL.eid?.[e
  limSync();
  document.querySelectorAll('[data-tal]').forEach(x=>x.textContent=S.pool.filter(q=>q.byCid===x.dataset.tal).length);
  publishState()}
-function onlineAction(a){if(!isHost()||!S.started||!a||a.cid!==activeCid())return;if(a.tid&&a.tid!==tidNow()){publishState();return}
+function onlineAction(a){if(a&&a.type==='readyup'){if(isHost()&&S.started&&S.page==='summary'&&a.tid===tidNow()){const u=upNextInfo();if(u&&u.cid===a.cid)nextTurn()}return}
+ if(!isHost()||!S.started||!a||a.cid!==activeCid())return;if(a.tid&&a.tid!==tidNow()){publishState();return}
  switch(a.type){case 'start':if(S.page==='ready'&&!S.counting)countdown();break;case 'skipgo':if(S.page==='ready'&&!S.counting)skipGo();break;
   case 'correct':if(S.page==='active')correct();break;case 'skip':if(S.page==='active')skip();break;case 'clue':if(S.page==='active')clue();break;case 'undo':if(S.page==='active')undoCorrect();break}
  publishState()}
@@ -1352,7 +1355,7 @@ function readyData(){let h=turnHC(),pp=S.people[S.turn],pl=curPlayer();return{ro
 function activeData(){let pp=S.people[S.turn],pl=curPlayer(),gs=S.gameSkips[S.turn]??S.skips,gc=S.gameClues[S.turn]??S.clues,clueOK=!!S.current.clue,clueCount=(S.turnClues===Infinity?'∞':S.turnClues)+(gc===Infinity?' + ∞':' + '+gc),skipCount=(S.turnSkips===Infinity?'∞':S.turnSkips)+(gs===Infinity?' + ∞':' + '+gs);
  return{round:S.round,time:S.time,remaining:S.remaining.length,score:S.points[S.turn]-S.turnStart,teams:S.mode==='Teams',teamName:pp.name,icon:pp.icon,color:pp.color,player:pl.name,advance:!!S.advance,undo:!!S.lastCorrect,showCat:!!S.showCat,shown:!!S.shown,clueCount,skipCount,skipOff:(S.turnSkips===0&&gs===0)||!S.remaining.length,clueOff:!clueOK||!!S.shown||(S.turnClues===0&&gc===0),current:{name:S.current.name,category:S.current.category,clue:S.current.clue||'',by:ename(S.current.by)}}}
 function watchData(){let pp=S.people[S.turn],pl=curPlayer();return{round:S.round,time:S.time,remaining:S.remaining.length+(S.current?1:0),player:pl.name,team:pp.name,teams:S.mode==='Teams',icon:pp.icon,color:pp.color,turnScore:S.points[S.turn]-S.turnStart,scores:scoresArr()}}
-function upNextInfo(){if(!S.remaining.length)return null;let n=S.people.length,ni=(S.turn+1)%n,p=S.people[ni],tm=S.mode==='Teams',pl=tm?S.players[p.members[(S.rot[ni]||0)%p.members.length]]:S.players[p.members[0]];return{icon:p.icon,color:p.color,player:pl.name,team:tm?p.name:'',round:ni===0?S.round+1:S.round}}
+function upNextInfo(){if(!S.remaining.length)return null;let n=S.people.length,ni=(S.turn+1)%n,p=S.people[ni],tm=S.mode==='Teams',pl=tm?S.players[p.members[(S.rot[ni]||0)%p.members.length]]:S.players[p.members[0]];return{cid:pl.cid||'',icon:p.icon,color:p.color,player:pl.name,team:tm?p.name:'',round:ni===0?S.round+1:S.round}}
 function publishState(){if(!isHost()||!ONL.db)return;clearTimeout(ONL.pubT);ONL.pubT=setTimeout(doPublish,30)}
 function doPublish(){if(!isHost()||!ONL.db)return;const pg=onlinePage(),tm=S.mode==='Teams',started=S.started&&S.people[S.turn];
  let tallies={};S.pool.forEach(e=>{if(e.byCid)tallies[e.byCid]=(tallies[e.byCid]||0)+1});
@@ -1395,7 +1398,7 @@ function clientTime(){let st=ONL.state;return st&&st.timer?Math.max(0,Math.ceil(
 function preSig(){let st=ONL.state||{};return JSON.stringify([st.page,st.mode,(st.teams||[]).map(t=>t.name),rosterList().map(p=>[p.cid,p.name,p.team,p.online])])}
 function clientPre(){const st=ONL.state||{},me=S.online.cid,list=rosterList(),mine=(ONL.roster||{})[me]||{},tal=st.tallies||{},tl=teamOf(mine,st);
  return `<div class="page"><h1>Add Celebrities To The Pool</h1><p class="sub">You're in as <b>${esc(S.online.name)}</b>${tl?' · '+esc(tl):''}. Waiting for the host to start.</p><p class="sub" id="limban">Add as many celebrities as you like</p><div class="card"><h3>ADD CELEBRITIES</h3><div class="row"><label style="margin:0">CELEBRITY / CHARACTER NAME</label><button class="pill" id="csuggest">🎲 Suggest</button></div><input id="cname" type="text" placeholder="Enter a name" autocomplete="off" style="margin-top:6px"><label>OPTIONAL CLUE</label><input id="cclue" type="text" placeholder="A helpful clue (optional)" autocomplete="off"><div class="tiny" id="cmsg" style="min-height:16px;margin-top:6px;color:#86efac;transition:opacity .5s"></div><button class="btn primary action" id="csave" style="width:100%;margin-top:8px">＋ SAVE & ADD MORE</button><div class="row" style="margin-top:10px"><span class="pill selected" style="font-size:14px;font-weight:900"><span id="leftlab">✍️ This turn: <span id="ctally">${ONL.tally}</span></span></span><span class="pill selected" id="cpool">🛟 ${st.poolCount||0} in pool</span></div></div><div class="card"><h3>PLAYERS (${list.length})</h3>${list.map(p=>`<div class="row" style="padding:6px 0;border-bottom:1px solid #334155;opacity:${p.online===false?.5:1}"><span>${esc(p.name)}${p.cid===me?' <span class="tiny">(you)</span>':''}${p.host?' <span class="tiny">(host)</span>':''}<div class="tiny">${p.team===-1?'':esc(teamOf(p,st))}</div></span><b id="ct-${p.cid}">${tal[p.cid]||0}</b></div>`).join('')}<p class="tiny" style="margin:8px 0 0">The number is how many celebrities each person has added.</p></div><button class="btn danger wide" id="oleave">LEAVE ROOM</button></div>`}
-function clientSummary(st){const s=st.summary||{},up=st.upnext;return `<div class="page live"><div class="hero"><div class="emblem">⏱️</div><h1 class="gold">TIME'S UP!</h1><h2>TURN COMPLETE</h2></div><div class="card"><div class="row"><b>${s.icon||''} ${esc(s.name)}</b><span class="score">+${s.gained}</span></div><div class="tiny">ROUND ${s.round}${s.tm&&s.player?' · '+esc(s.player)+"'s go":''}</div><p class="sub">${s.gained} correct answer${s.gained===1?'':'s'} this turn.</p></div><div class="card" style="flex:1 0 auto"><div class="row" style="margin-bottom:8px"><h3>📊 SCORES SO FAR</h3><span class="pill bowlbig">🛟 ${st.remaining} left in pool</span></div>${(st.tally||[]).map((p,i,a)=>`<div class="row" style="padding:10px 0;${i<a.length-1?'border-bottom:1px solid #334155':''}"><b style="color:${p.color}">${i===0&&p.points>0?'🥇 ':''}${p.icon} ${esc(p.name)}</b><span class="score" style="font-size:24px">${p.points}</span></div>`).join('')}</div>${up?`<div class="upnext" style="border-color:${up.color}">Up Next: <b>${up.icon} ${esc(up.player)}</b>${up.team?` <span class="tiny">(${esc(up.team)})</span>`:''} <span class="tiny">· ROUND ${up.round}</span></div>`:''}<p class="sub" style="text-align:center;margin:4px 0">Waiting for the host to continue…</p></div>`}
+function clientSummary(st){const s=st.summary||{},up=st.upnext;return `<div class="page live"><div class="hero"><div class="emblem">⏱️</div><h1 class="gold">TIME'S UP!</h1><h2>TURN COMPLETE</h2></div><div class="card"><div class="row"><b>${s.icon||''} ${esc(s.name)}</b><span class="score">+${s.gained}</span></div><div class="tiny">ROUND ${s.round}${s.tm&&s.player?' · '+esc(s.player)+"'s go":''}</div><p class="sub">${s.gained} correct answer${s.gained===1?'':'s'} this turn.</p></div><div class="card" style="flex:1 0 auto"><div class="row" style="margin-bottom:8px"><h3>📊 SCORES SO FAR</h3><span class="pill bowlbig">🛟 ${st.remaining} left in pool</span></div>${(st.tally||[]).map((p,i,a)=>`<div class="row" style="padding:10px 0;${i<a.length-1?'border-bottom:1px solid #334155':''}"><b style="color:${p.color}">${i===0&&p.points>0?'🥇 ':''}${p.icon} ${esc(p.name)}</b><span class="score" style="font-size:24px">${p.points}</span></div>`).join('')}</div>${up?`<div class="upnext" style="border-color:${up.color}">Up Next: <b>${up.icon} ${esc(up.player)}</b>${up.team?` <span class="tiny">(${esc(up.team)})</span>`:''} <span class="tiny">· ROUND ${up.round}</span></div>${up.cid===S.online.cid?'<button class="btn readyup wide action" id="readyup">Ready Up</button>':''}`:''}<p class="sub" style="text-align:center;margin:4px 0">Waiting for the host to continue…</p></div>`}
 function clientFinal(st){const f=st.fin||{list:[]};return `<div class="page"><div class="hero"><div class="emblem">🏆</div><h1 class="gold">POOL CHAMPIONS</h1><h2>FINAL SCOREBOARD</h2><p class="sub">Here are your final scores!</p></div><div class="card">${(f.list||[]).map((p,i)=>`<div class="row" style="padding:12px 0;border-bottom:1px solid #334155"><b style="color:${p.color}">${i===0?'🥇 ':''}${p.icon} ${esc(p.name)}</b><span class="score">${p.points}</span></div>`).join('')}</div>${f.hl||''}${f.rounds||''}<button class="btn bluebtn wide" id="share">📤 SHARE RESULTS</button><p class="sub" style="text-align:center">Waiting for the host to start another game…</p><button class="btn danger wide" id="oleave">LEAVE ROOM</button></div>`}
 function clientUI(){const st=ONL.state;
  if(ONL.closed)return `<div class="page"><h1>Room closed</h1><p class="sub">The host closed this room.</p><button class="btn primary wide" id="oleave">BACK TO HOME</button></div>`;
@@ -1438,7 +1441,7 @@ function clientWire(){const on=(id,fn)=>{let e=$(id);if(e)e.onclick=fn};
  ['cname','cclue'].forEach(id=>{let f=$(id);if(f)f.onkeydown=ev=>{if(ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();cSave()}}});
  let cn=$('cname');if(cn)cn.oninput=()=>{let m=db.find(x=>x.name.toLowerCase()===cn.value.trim().toLowerCase());if(m)$('cclue').value=m.clue};
  if($('cmsg')&&ONL.msgTxt&&Date.now()-ONL.msgAt<3000)$('cmsg').textContent=ONL.msgTxt;
- on('startturn',()=>sendAct('start'));
+ on('startturn',()=>sendAct('start'));on('readyup',()=>{$('readyup').disabled=true;sendAct('readyup')});
  on('skipgo',()=>modal('Skip your go?','You will miss this turn and play moves on to the next player.',[['Cancel',()=>{}],['Yes, skip my go',()=>sendAct('skipgo')]]));
  on('correct',()=>{beep('ping');sendAct('correct',true)});on('skip',()=>{beep('buzz');sendAct('skip',true)});on('showclue',()=>sendAct('clue',true));
  on('share',()=>shareResults(ONL.state&&ONL.state.fin?ONL.state.fin.share:''));
@@ -1525,7 +1528,7 @@ function rebuild(){const L=rosterList(),tm=S.mode==='Teams',old=S.people,P=S.pla
  ONL.eid={};players.forEach(p=>ONL.eid[p.cid]=p.id);spec.forEach((q,k)=>ONL.eid[q.cid]=players.length+k);
  [...S.pool,...S.remaining,S.current].forEach(e=>{if(e&&e.byCid)e.by=ONL.eid[e.byCid]??0})}
 const roster0=hostRosterChanged;
-hostRosterChanged=f=>{if(!S.started){roster0(f);if(S.page==='names')render();let e=$('rl');if(e){let d=document.createElement('div');d.innerHTML=entryUI();e.innerHTML=d.querySelector('#rl').innerHTML}return}rebuild();if(['ready','names'].includes(S.page)&&!S.counting)render();else publishState()};
+hostRosterChanged=f=>{if(!S.started){roster0(f);if(S.page==='names')render();let e=$('rl');if(e){let d=document.createElement('div');d.innerHTML=entryUI();e.innerHTML=d.querySelector('#rl').innerHTML}return}rebuild();if(['ready','names','summary'].includes(S.page)&&!S.counting)render();else publishState()};
 
 /* identity, roles, likes */
 function info(){const h=isHost(),st=ONL.state||{},me=(ONL.roster||{})[S.online.cid]||{},turn=h?S.turn:st.turn,a=h?{cid:activeCid(),player:curPlayer().name}:st.active||{},tm=(h?S.mode:st.mode)==='Teams';
@@ -1637,7 +1640,7 @@ const render1=render;render=()=>{render1();let on=(i,f)=>{if($(i))$(i).onclick=f
  on('emptybowl',()=>modal('Empty the pool?','All celebrity names will be removed.',[['Cancel',()=>{}],['Empty',()=>{S.pool=[];render()}]]));
  if(S.page==='names'&&S.started){let b=$('namesdone');if(b){b.textContent='SAVE & BACK TO GAME';b.onclick=()=>{S.page='ready';render()}}}
  if($('hostopts'))on('hostopts',hostMenu);
- if(S.page!=='ready')closeHostMenu();};
+ if(viewPage()!==menuPage)closeHostMenu();};
 function confirmEnd(){modal('End game?','This finishes the game for everyone.',[['Cancel',()=>{}],['End game',finish]])}
 function closeHostMenu(){if($('hostmenu'))modalroot.innerHTML=''}
 let disputes;
@@ -1669,9 +1672,8 @@ function specBtn(){if(!S.online)return '';let on=mine().team===-1;return `<div i
 function liveBtn(){return S.online&&mine().team===-1?xb('bluebtn','live','📊 Live Stats &amp; Highlights'):''}
 function readyBtns(v,r){let me=mine(),host=r.host&&!isClient(),h='';
  if(r.you||r.host)h+=`<button class="btn green wide action" id="startturn">▶ START TURN</button><button class="btn slate wide" id="skipgo">⏭ ${host?'SKIP THIS GO':'SKIP TURN'}</button>`;else h+='<p class="sub">Waiting for '+esc(v.player)+' to start…</p>';
- if(S.online){if(me.brk)h+=xb('green','back','↩ Jump Back In');else if(me.team!==-1)h+=xb('purplebtn','break','☕ Take a Break');h+=liveBtn()}
- if(host)h+='<button class="btn bluebtn wide" id="hostopts">⚙ Host Options</button>';
- return h+(S.online&&isClient()?xb('danger','leave','Leave Game'):'')}
+ if(S.online){if(me.brk)h+=xb('green action','back','↩ Jump Back In');h+=liveBtn()}
+  return h}
 function liveHTML(){let c=isClient(),st=c?ONL.state||{}:{},sc=(c?st.scores:scoresArr())||[],n=c?st.remaining??st.poolCount:S.remaining.length+(S.current?1:0),hl=c?st.live?.hl:highlightsHTML();
  return `<div class="page"><h1>Live Stats &amp; Highlights</h1>${xb('secondary','liveback','← Back')}<div class="card"><p>🛟 ${n||0} left in pool</p>${sc.map(p=>`<div class="row"><b>${p.icon} ${esc(p.name)}</b><span class="score">${p.points}</span></div>`).join('')}</div>${hl||'<p class="sub">Likes and highlights will appear here as the game goes.</p>'}</div>`}
 function closeLive(){clearInterval(closeLive.t);$('live')?.remove()}
@@ -1704,10 +1706,8 @@ document.addEventListener('click',e=>{let t=e.target.closest('[data-x]');
   ref.update(me.team===-1?{team:me.prevTeam??null,prevTeam:null,brk:null}:{team:-1,prevTeam:me.team??null});
   if(S.page==='entry'&&$('specbox'))$('specbox').outerHTML=specBtn()}
  else if(x==='back')ref.update({team:me.prevTeam??(tm?null:0),prevTeam:null,brk:null});
- else if(x==='break'){let act=rosterList().filter(p=>p.team!==-1),stuck=tm?act.filter(p=>p.team===me.team).length<2:act.length<3;
-  if(stuck)modal('Can’t take a break yet',tm?'You’re the only player on your team. Ask the host to move someone over first.':'The game needs at least 2 active players.',[['OK',()=>{}]]);
-  else modal('Take a break?','Take a break and spectate for a while? You can jump back in on any Get Ready screen.',[['Cancel',()=>{}],['Take a break',()=>ref.update({brk:true,prevTeam:me.team??0,team:-1})]])}
- else if(x==='leave')modal('Leave game?','Leave game? You will be removed from this room.',[['Stay',()=>{}],['Leave Game',()=>{closeLive();try{RR('players/'+cid+'/online').onDisconnect().cancel()}catch(e){}leaveRoom()}]])});
+ else if(x==='break')askBreak();
+  else if(x==='leave')modal('Leave game?','Leave game? You will be removed from this room.',[['Stay',()=>{}],['Leave Game',()=>{closeLive();try{RR('players/'+cid+'/online').onDisconnect().cancel()}catch(e){}leaveRoom()}]])});
 var entryV=entryUI;entryUI=()=>entryV().replace(/(id="saveproceed"[^>]*>[^<]*<\/button>)/,m=>m+specBtn());
 var rosterV=hostRosterChanged;hostRosterChanged=f=>{rosterV(f);if(isHost()&&S.started&&S.mode!=='Teams'){S.people.forEach(p=>{let ic=(ONL.roster||{})[S.players[p.members[0]]?.cid]?.icon;if(ic)p.icon=ic});render()}};
 var syncV=clientSync;clientSync=()=>{syncV();let st=ONL.state;if(!isClient()||!st)return;let n=st.likeN||0;if(n>ONL.likeN&&st.page==='active'&&st.active?.cid===S.online.cid)for(let k=0;k<Math.min(n-ONL.likeN,12);k++)setTimeout(thumb,k*180);ONL.likeN=n};
@@ -1795,7 +1795,7 @@ const un=undoCorrect;undoCorrect=()=>{const had=S.lastCorrect;un();if(had&&!S.la
 const st27=startTurn;startTurn=()=>{S.turnLog=[];st27()};
 const sg27=startGame;startGame=()=>{S.turnLog=[];sg27()};
 const owner=e=>bare(uname(S.people[e.idx]));
-function disputeModal(html){modalroot.innerHTML=`<div class="modalbg"><div class="modal" id="hostmenu"><h2>Disputes</h2>${html}<button class="btn primary wide" id="dclose">↩ Return to Game</button></div></div>`;$('dclose').onclick=()=>modalroot.innerHTML=''}
+function disputeModal(html){menuPage=viewPage();modalroot.innerHTML=`<div class="modalbg"><div class="modal" id="hostmenu"><h2>Disputes</h2>${html}<button class="btn primary wide" id="dclose">↩ Return to Game</button></div></div>`;$('dclose').onclick=()=>modalroot.innerHTML=''}
 disputes=()=>{const log=S.turnLog||[];disputeModal(log.length?'<p class="sub">Last turn’s correct guesses. Tap one to dispute it.</p>'+log.map((e,i)=>`<button class="btn secondary wide" data-d="${i}">${esc(e.c.name)}<br><span class="tiny">${esc(e.who)}${S.mode==='Teams'?' · '+esc(owner(e)):''}</span></button>`).join(''):'<p class="sub">No correct guesses to dispute from the last turn.</p>');
  modalroot.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const e=log[+b.dataset.d],n=e.c.name,o=owner(e);modal('Dispute '+n+'?','This will remove 1 point from '+o+' and return '+n+' to the pool.',[['Cancel',()=>disputes()],['Dispute',()=>doDispute(e)]])})};
 function doDispute(e){const log=S.turnLog||[],i=log.indexOf(e);if(i<0||S.page!=='ready'||S.counting)return;
@@ -1834,6 +1834,55 @@ function limSync(){
 const renderLim=render;render=()=>{renderLim();limSync()};
 document.addEventListener('change',e=>{if(e.target.id==='entrant')limSync()});
 limSync();
+
+/* ===== V27.4: menus, Ready Up, refresh ===== */
+function ownTurnLive(){if(!S.online)return false;const me=S.online.cid;if(isClient()){const st=ONL.state||{};return st.active?.cid===me&&['active','countdown'].includes(st.page)}return S.started&&activeCid()===me&&(S.counting||S.page==='active')}
+function askBreak(){const me=mine(),tm=(isClient()?ONL.state?.mode:S.mode)==='Teams',act=rosterList().filter(p=>p.team!==-1);
+ if(tm?act.filter(p=>p.team===me.team).length<2:act.length<3)return modal('Can’t take a break yet',tm?'You’re the only player on your team. Ask the host to move someone over first.':'The game needs at least 2 active players.',[['OK',()=>{}]]);
+ modal('Take a break?',isHost()?"Taking a break from guessing and giving clues — you'll still have to complete host duties.":'Take a break and spectate for a while? You can jump back in from the Menu or any Get Ready screen.',[['Cancel',()=>{}],['Take a break',()=>{if(!S.online||ownTurnLive())return;RR('players/'+S.online.cid).update({brk:true,prevTeam:mine().team??0,team:-1})}]])}
+function killCountdown(){S.counting=false;$('cdOverlay')?.remove()}
+/* leave whatever screen the host is on and land safely on Get Ready */
+function toReady(){killCountdown();if(S.page==='rules')restoreRules();
+ if(['timesup','summary'].includes(S.page)||(S.page==='stats'&&S.statsBack==='summary'))return nextTurn();
+ if(S.page==='active'){recordTurn();returnCurrent()}if(S.page!=='ready'){S.page='ready';render()}}
+function stopFirst(fn){if(!(S.counting||S.page==='active'))return fn();modal('Stop this turn?','The turn stops, points already scored are kept, and the same player can start again.',[['Keep playing',()=>{}],['Stop turn',()=>{toReady();fn()}]])}
+function openStats(){if(S.page==='final'){S.statsBack='final';S.page='stats';return render()}
+ if(!(S.counting||S.page==='active')){if(S.page!=='stats'){S.statsBack=S.page;S.page='stats';render()}return}
+ closeLive();const d=document.body.appendChild(document.createElement('div'));d.id='live';const draw=()=>{const h=liveHTML();if(d._h!==h)d.innerHTML=d._h=h};draw();closeLive.t=setInterval(draw,700)}
+var menuPage;
+function showMenu(title,items){menuPage=viewPage();modalroot.innerHTML=`<div class="modalbg"><div class="modal" id="hostmenu"><h2>${title}</h2>${items.map((x,i)=>`<button class="btn ${x[1]} wide" data-h="${i}" ${x[3]?`data-x="${x[3]}"`:''} ${x[2]?'':'disabled style="opacity:.4"'}>${x[0]}</button>`).join('')}</div></div>`;
+ modalroot.querySelectorAll('[data-h]').forEach(e=>e.onclick=()=>{modalroot.innerHTML='';items[+e.dataset.h][4]?.()})}
+const back=['↩ Return to Game','slate',true];
+function playerMenu(){const me=mine(),brk=!!me.brk,busy=ownTurnLive();
+ showMenu('Menu',[brk?['↩ Jump Back In','green',true,'back']:['☕ Take a Break'+(busy?' (after your turn)':''),'purplebtn',me.team!==-1&&!busy,'break'],['Leave Game','danger',true,'leave'],back])}
+hostMenu=()=>{const fin=S.page==='final',game=S.started&&!fin&&S.page!=='home',pre=!S.started&&['entry','pass','confirm','auto'].includes(S.page),me=S.online?mine():{};
+ const ask=(t,d,l,fn)=>()=>modal(t,d,[['Cancel',()=>{}],[l,fn]]);
+ showMenu('Host Menu',[
+  ['✎ Edit Players and Teams','secondary',game||pre,'',()=>game?stopFirst(()=>{toReady();if(S.page==='ready'){S.page='names';render()}}):goEdit()],
+  ['⚙ Edit Game Rules','secondary',game||pre,'',()=>game?stopFirst(()=>{toReady();if(S.page==='ready')enterRules()}):(S.page=S.online?'olobby':'setup',render())],
+  ['⚖ Disputes','secondary',game,'',()=>stopFirst(()=>{toReady();if(S.page==='ready')disputes()})],
+  ['📊 Stats','secondary',game||fin,'',openStats],
+  ['End Game','danger',game,'',ask('End Game?','End the current match and go to the final scoreboard? The room will remain open.','End Game',()=>{killCountdown();closeLive();if(S.page==='rules')restoreRules();if(['stats','names','rules'].includes(S.page))S.page=S.page==='stats'&&S.statsBack==='summary'?'summary':'ready';finish()})],
+  ['End Game and Close Room','danger',true,'',ask('End Game and Close Room?','End the match and close this room for everyone? All players will be returned to the home screen.','End Game and Close Room',()=>{stop();killCountdown();closeLive();S.draft=[];S.lastCorrect=null;closeRoom()})],
+  me.brk?['↩ Jump Back In','green',true,'back']:['☕ Take a Break','purplebtn',!!S.online&&me.team!==-1,'',()=>ownTurnLive()?stopFirst(askBreak):askBreak()],
+  back])};
+$('homeBtn').onclick=()=>isClient()?playerMenu():hostMenu();
+const menuBtnSync=()=>{$('homeBtn').style.display=S.page==='home'&&!localGame()?'none':''};
+const render274=render;render=()=>{render274();menuBtnSync()};menuBtnSync();
+/* footer refresh + update check (works without a service worker) */
+const APP_VER='27.4';
+async function hardRefresh(){const f=document.querySelector('footer');try{await fetch(location.href,{cache:'reload'})}catch(e){f.textContent='You’re offline — try again when connected';return}
+ try{for(const r of await navigator.serviceWorker?.getRegistrations()||[])await r.unregister()}catch(e){}
+ try{for(const k of await caches.keys())await caches.delete(k)}catch(e){}
+ S.exiting=true;location.reload()}
+document.querySelector('footer').onclick=hardRefresh;
+document.querySelector('footer').onkeydown=e=>{if(e.key==='Enter')hardRefresh()};
+let lastCheck=0;
+async function checkUpdate(){if(!/^https?:/.test(location.protocol)||Date.now()-lastCheck<60000)return;lastCheck=Date.now();
+ try{const t=await(await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'})).text(),v=t.match(/const APP_VER='([\d.]+)'/)?.[1];if(!v||v===APP_VER)return;
+  if(S.page==='home'&&!localGame()&&!modalroot.innerHTML&&document.activeElement?.tagName!=='INPUT'&&sessionStorage.getItem('cp_upd')!==v){sessionStorage.setItem('cp_upd',v);hardRefresh()}
+  else document.querySelector('footer').textContent='Update available — tap here to refresh'}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});checkUpdate();
 })();
 </script>
 </body>
