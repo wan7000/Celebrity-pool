@@ -202,7 +202,7 @@ body.spectating,body.spectating #live{background:#251b3d!important}body.spectati
 </head>
 <body>
 <header><div class="brand"><span class="spark">✦</span>CELEBRITY <span class="gold">POOL</span></div><div class="wrap"><button class="iconbtn" id="homeBtn">☰ Menu</button><button class="iconbtn" id="muteBtn" aria-label="Toggle sound">🔊</button><button class="iconbtn" id="fsBtn" aria-label="Enter fullscreen" title="Fullscreen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg><span class="fslabel">Fullscreen</span></button></div></header>
-<main id="app"></main><footer role="button" tabindex="0" title="Tap to refresh" style="cursor:pointer">Celebrity Pool V27.7.4 - The Party Guessing Game</footer>
+<main id="app"></main><footer role="button" tabindex="0" title="Tap to refresh" style="cursor:pointer">Celebrity Pool V27.7.5 - The Party Guessing Game</footer>
 <div id="modalroot"></div>
 <script>
 (()=>{
@@ -1594,7 +1594,7 @@ const pub0=doPublish;doPublish=()=>{pub0();if(!isHost()||!ONL.db)return;let u={'
 const tag=p=>(p.team===-1?' <span class="specb">Spectator</span>':'')+(p.ready&&p.online!==false?' <span class="ready">Ready</span>':'');
 const pre0=clientPre;clientPre=()=>{let me=(ONL.roster||{})[S.online.cid]||{},L=rosterList(),tal=ONL.state.tallies||{};
  if(!me.ready){let h=pre0();L.forEach(p=>h=h.replace(`<b id="ct-${p.cid}">`,tag(p)+`<b id="ct-${p.cid}">`));return h.replace('<div class="row" style="margin-top:10px">','<button class="btn green wide" data-ready="1">✓ Done Adding Celebrities</button>'+specBtn()+'<div class="row" style="margin-top:10px">')}
- return`<div class="page">${strip()}<div class="hero"><h1>${esc(me.name)}</h1><button class="bigicon" data-picker>${me.icon||'🎭'}</button><div>Tap to edit</div><div class="readypill" role="status">✓ Ready to Play</div><p class="waitmsg">Waiting for host to start game...</p></div><div class="card">${L.map(p=>`<div class="row"><span>${p.icon||''} ${esc(p.name)}${tag(p)}</span><b id="ct-${p.cid}">${tal[p.cid]||0}</b></div>`).join('')}<span id="cpool" hidden></span></div>${specBtn()}<button class="btn green wide" data-ready="">Add More Celebrities</button></div>`};
+ return`<div class="page">${strip()}<div class="hero"><h1>${esc(me.name)}</h1><button class="bigicon" data-picker>${me.icon||'🎭'}</button><div>Tap to edit</div><div class="readypill" role="status">✓ Ready to Play</div><p class="waitmsg">Waiting for host to start game...</p></div><div class="card"><div class="row" style="margin-bottom:8px"><h3 style="margin:0">CELEBRITIES ADDED</h3><span class="pill bowlbig" id="cpool" data-ready-total="1">🛟 ${ONL.state.poolCount||0} in pool</span></div>${L.map(p=>`<div class="row"><span>${p.icon||''} ${esc(p.name)}${tag(p)}</span><b id="ct-${p.cid}">${tal[p.cid]||0}</b></div>`).join('')}</div>${specBtn()}<button class="btn green wide" data-ready="">Add More Celebrities</button></div>`};
 preSig=()=>JSON.stringify([ONL.state?.page,ONL.state?.mode,ONL.state?.teams,rosterList()]);
 const entry0=entryUI;entryUI=()=>entry0().replace(/<\/div>$/,()=>(S.online?`<div class="card" id="rl" style="flex:none">${rosterList().map(p=>`<div class="row" data-edit><span>${p.icon||''} ${esc(p.name)}${tag(p)}</span><b data-tal="${p.cid}">${S.pool.filter(e=>e.byCid===p.cid).length}</b></div>`).join('')}</div>`:'')+'</div>');
 const sync0=clientSync;clientSync=()=>{if(!isClient())return;let st=ONL.state,me=(ONL.roster||{})[S.online.cid];if(me&&me.name!==S.online.name){S.online.name=me.name;storeSession()}
@@ -1776,7 +1776,7 @@ function paint(){const c=isClient(),st=c?ONL.state||{}:{},vp=viewPage(),q=x=>app
  setText(rp,spec?'✓ Ready to Spectate':'✓ Ready to Play');
  if(['POOL CHAMPIONS','THE POOL IS READY'].includes(q('h1.gold')?.textContent)){let e=q('.emblem');if(e&&!e.querySelector('svg'))e.innerHTML=TROPHY}
  let at=null;
- if(!$('correct')){if($('poolpill'))at=$('poolpill').parentElement;else if($('cpool'))at=$('cpool').hidden?q('.hero'):q('.sub');else if(vp==='confirm')at=q('.hero');else if($('startturn')||vp==='ready')at=q('.upwrap')||q('h2.upn')||q('.hero');else if(q('[data-watch]'))at=q('.pill.bowlbig')}
+ if(!$('correct')){if($('poolpill'))at=$('poolpill').parentElement;else if($('cpool'))at=$('cpool').dataset.readyTotal?q('.hero'):q('.sub');else if(vp==='confirm')at=q('.hero');else if($('startturn')||vp==='ready')at=q('.upwrap')||q('h2.upn')||q('.hero');else if(q('[data-watch]'))at=q('.pill.bowlbig')}
  const n=c?(st.page==='pregame'?st.poolCount:st.remaining)||0:S.started?S.remaining.length+(S.current?1:0):S.pool.length;
  if(!c&&!n&&!S.started)S.seed=0;
  const count=Math.min(n,150),seed=!count?0:c?st.seed||1:poolSeed(),key=count+'-'+seed;
@@ -1893,7 +1893,7 @@ $('homeBtn').onclick=()=>isClient()?playerMenu():hostMenu();
 const menuBtnSync=()=>{$('homeBtn').style.display=S.page==='home'&&!localGame()?'none':''};
 const render274=render;render=()=>{render274();menuBtnSync()};menuBtnSync();
 /* footer refresh + update check (works without a service worker) */
-const APP_VER='27.7.4';
+const APP_VER='27.7.5';
 async function hardRefresh(){const f=document.querySelector('footer');try{await fetch(location.href,{cache:'reload'})}catch(e){f.textContent='You’re offline — try again when connected';return}
  try{for(const r of await navigator.serviceWorker?.getRegistrations()||[])await r.unregister()}catch(e){}
  try{for(const k of await caches.keys())await caches.delete(k)}catch(e){}
