@@ -174,7 +174,7 @@ body.spectating,body.spectating #live{background:#251b3d!important}body.spectati
 </head>
 <body>
 <header><div class="brand"><span class="spark">✦</span>CELEBRITY <span class="gold">POOL</span></div><div class="wrap"><button class="iconbtn" id="homeBtn">⌂ Home</button><button class="iconbtn" id="muteBtn" aria-label="Toggle sound">🔊</button><button class="iconbtn" id="fsBtn" aria-label="Enter fullscreen" title="Fullscreen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg><span class="fslabel">Fullscreen</span></button></div></header>
-<main id="app"></main><footer>Celebrity Pool V27.3 - The Party Guessing Game</footer>
+<main id="app"></main><footer>Celebrity Pool V27.3.1 - The Party Guessing Game</footer>
 <div id="modalroot"></div>
 <script>
 (()=>{
@@ -1430,7 +1430,7 @@ function cSave(){const n=$('cname'),c=$('cclue'),st=ONL.state;if(!isClient()||!s
  const cap=st.cap||{},full=cap.t&&(st.poolCount||0)>=cap.t?'The pool is full ('+cap.t+' celebrities).':cap.p&&((st.tallies||{})[S.online.cid]||0)>=cap.p?'The limit is '+cap.p+' celebrities per player.':'';
  if(full){modal('Limit reached',full,[['OK',()=>{}]]);return}
  RR('entries').push({cid:S.online.cid,name,clue:c.value.trim().slice(0,120)});
- ONL.tally=(ONL.tally||0)+1;{const v=limValues();ONL.pend={mine:v.mine+1,total:v.total+1,at:Date.now()}}limSync();ONL.msgTxt='✓ '+name+' added';ONL.msgAt=Date.now();n.value='';c.value='';$('ctally').textContent=ONL.tally;$('cmsg').textContent=ONL.msgTxt;
+ ONL.tally=(ONL.tally||0)+1;{const v=limValues();ONL.pend={mine:v.mine+1,total:v.total+1,at:Date.now()}}limSync();ONL.msgTxt='✓ '+name+' added';ONL.msgAt=Date.now();n.value='';c.value='';if($('ctally'))$('ctally').textContent=ONL.tally;$('cmsg').textContent=ONL.msgTxt;
  clearTimeout(ONL.msgTmr);ONL.msgTmr=setTimeout(()=>{let m=$('cmsg');if(m)m.textContent=''},3000);n.focus()}
 function sendAct(type){const st=ONL.state;if(!isClient()||!st)return;RR('actions').push({type,cid:S.online.cid,tid:st.tid||''})}
 function clientWire(){const on=(id,fn)=>{let e=$(id);if(e)e.onclick=fn};
@@ -1817,8 +1817,6 @@ let wooRoom='',wooSeen=0;
 const cs27=clientSync;clientSync=()=>{cs27();const st=ONL.state;if(!isClient()||!st)return;const w=st.woo||0;if(wooRoom===S.online.code&&w&&w!==wooSeen)woo();wooRoom=S.online.code;wooSeen=w};
 
 banner();paint();
-})();
-
 /* ===== V27.3: pool limits on the entry screens ===== */
 function limValues(){
  if(isClient()){const st=ONL.state||{},cap=st.cap||{},q=ONL.pend&&Date.now()-ONL.pend.at<4000?ONL.pend:{mine:0,total:0};
@@ -1836,6 +1834,7 @@ function limSync(){
 const renderLim=render;render=()=>{renderLim();limSync()};
 document.addEventListener('change',e=>{if(e.target.id==='entrant')limSync()});
 limSync();
+})();
 </script>
 </body>
 </html>
