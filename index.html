@@ -113,8 +113,8 @@ html,body{overscroll-behavior-y:contain}
 .rt{width:100%;border-collapse:collapse;font-size:13px}.rt th{font-size:11px;color:#94a3b8;font-weight:800;padding:4px 6px;text-align:center;white-space:nowrap}.rt td{padding:7px 6px;text-align:center;border-top:1px solid #334155}.rt th:first-child,.rt td:first-child{text-align:left;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .banner-slot.u{justify-content:space-between;gap:8px}.banner-slot .next-banner{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .undo{position:relative;flex:none;height:30px;padding:0 12px;border-radius:999px;border:1.5px solid #64748b;background:#1e293b;color:#cbd5e1;font-size:11px;font-weight:800;letter-spacing:.5px;overflow:hidden;margin-left:auto}
-.undo::after{content:'';position:absolute;left:0;top:0;bottom:0;width:0;background:#f59e0b66;pointer-events:none}.undo.holding::after{animation:undofill 1s linear forwards}
-@keyframes undofill{to{width:100%}}
+.undo::after{content:'';position:absolute;left:0;top:0;bottom:0;width:0;background:#f59e0b66;pointer-events:none}
+
 .you{font-size:13px;text-align:center;margin:2px}.banner{font-size:30px;font-weight:950;text-align:center;color:#0b1220;border-radius:14px;padding:12px;text-transform:uppercase;overflow-wrap:anywhere}.upn{text-align:center}.role{border-radius:16px;padding:12px;text-align:center;margin:6px 0;color:#0b1220}.role b{display:block;font-size:21px}.give{background:#facc15}.guess{background:#4ade80}.other{background:#60a5fa}.spec{background:#c084fc}
 #ban{position:fixed;left:12px;right:12px;top:70px;z-index:9;border-radius:16px;padding:14px;text-align:center;color:#0b1220;background:#4ade80;pointer-events:none;opacity:0;transition:opacity .4s}#ban.skip{background:#fca5a5}#ban.show{opacity:1}#ban b{display:block;font-size:30px}
 #ban.correct{top:62%;transform:translateY(-50%);max-width:420px;margin:auto;background:#fff;color:#0b1220;border:6px solid #f59e0b;box-shadow:0 14px 44px #000c;font-size:22px;font-weight:900;z-index:20;overflow-wrap:anywhere}body:has(#correct) #ban.correct{top:4px;transform:none;padding:3px 10px;border-width:3px;font-size:15px}body:has(#correct) #ban.correct b{font-size:20px}
@@ -198,11 +198,18 @@ body.spectating,body.spectating #live{background:#251b3d!important}body.spectati
 .recaprow b.celebrity{all:unset;font-size:16px;font-weight:800}
 .recaprow .ready{background:#92400e;margin-left:6px;white-space:nowrap;display:inline-block}
 @media (prefers-reduced-motion:reduce){.recap{transition:none}}
+/* V28 */
+.undo{background:#dc2626;border-color:#fecaca;color:#fff;font-size:13px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.undopill{position:fixed;z-index:999;pointer-events:none;width:180px;height:56px;border-radius:999px;border:3px solid #fff;background:#1e293b;color:#fff;overflow:hidden;display:grid;place-items:center;font:900 24px system-ui;letter-spacing:2px;transform-origin:bottom right;animation:undopop .15s ease-out}
+.undopill i{position:absolute;inset:0;background:#dc2626;transform-origin:left;animation:undofill .5s linear forwards}
+.undopill b{position:relative}
+@keyframes undopop{from{transform:scale(.2);opacity:0}}
+@keyframes undofill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 </style>
 </head>
 <body>
 <header><div class="brand"><span class="spark">✦</span>CELEBRITY <span class="gold">POOL</span></div><div class="wrap"><button class="iconbtn" id="homeBtn">☰ Menu</button><button class="iconbtn" id="muteBtn" aria-label="Toggle sound">🔊</button><button class="iconbtn" id="fsBtn" aria-label="Enter fullscreen" title="Fullscreen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg><span class="fslabel">Fullscreen</span></button></div></header>
-<main id="app"></main><footer role="button" tabindex="0" title="Tap to refresh" style="cursor:pointer">Celebrity Pool V27.7.5 - The Party Guessing Game</footer>
+<main id="app"></main><footer role="button" tabindex="0" title="Tap to refresh" style="cursor:pointer">Celebrity Pool V28 - The Party Guessing Game</footer>
 <div id="modalroot"></div>
 <script>
 (()=>{
@@ -1126,7 +1133,7 @@ function passUI(){let auto=S.pool.filter(e=>!e.custom).length;return `<div class
 function readyTag(id){if(!S.online)return '';let n=S.players.length,c=id<n?S.players[id].cid:(S.specCids||[])[id-n],p=(ONL.roster||{})[c];return p&&p.ready&&p.online!==false?' <span class="ready">Ready</span>':''}
 function confirmUI(){return `<div class="page live"><div class="hero"><div class="emblem"></div><h1 class="gold">THE POOL IS READY</h1><p class="sub">Gather everyone before starting.</p></div><div class="card"><div class="row"><span class="sub">Total names in pool</span><span class="score">${S.pool.length}</span></div><div class="divider"></div><div class="row"><span class="sub">Mode</span><b>${S.mode}</b></div><div class="row"><span class="sub">Teams / players</span><b>${S.people.length}</b></div><div class="row"><span class="sub">Turn duration</span><b>${S.duration}s</b></div></div><div class="card" style="flex:1 0 auto"><h3>ENTRIES BY PLAYER</h3>${entrants().map(p=>`<div class="row" data-edit style="padding:3px 0;border-bottom:1px solid #334155"><span>${pic(p.id)} ${esc(p.name)}${p.spec?' (spectator)':''}${readyTag(p.id)}</span><b>${S.pool.filter(e=>e.custom&&e.by===p.id).length}</b></div>`).join('')}${S.pool.some(e=>!e.custom)?`<div class="row" style="padding:3px 0"><span>Auto-filled</span><b>${S.pool.filter(e=>!e.custom).length}</b></div>`:''}</div><button class="btn primary wide" id="startgame">START GAME NOW</button><button class="btn secondary wide" id="addagain">← BACK TO ADD MORE</button></div>`}
 function upNextHTML(){if(!S.remaining.length)return '';let ni=(S.turn+1)%S.people.length,p=S.people[ni],tm=S.mode==='Teams',pl=tm?S.players[p.members[(S.rot[ni]||0)%p.members.length]]:S.players[p.members[0]];return `<div class="upnext" style="border-color:${p.color}">Up Next: <b>${p.icon} ${esc(pl.name)}</b>${tm?` <span class="tiny">(${esc(p.name)})</span>`:''} <span class="tiny">· ROUND ${ni===0?S.round+1:S.round}</span><span class="leftcount">🛟 ${S.remaining.length} left in pool</span></div>`}
-function summaryUI(){let tally=S.people.map((p,i)=>({...p,name:uname(p),points:S.points[i]})).sort((a,b)=>b.points-a.points);return `<div class="page live"><div class="hero"><div class="emblem">⏱️</div><h1 class="gold">TIME'S UP!</h1><h2>TURN COMPLETE</h2>${S.online?'':'<p class="sub">Pass the phone to the next player.</p>'}</div><div class="card"><div class="row"><b>${S.summary.icon} ${esc(S.summary.name)}</b><span class="score">+${S.summary.gained}</span></div><div class="tiny">ROUND ${S.summary.round||S.round}${S.mode==='Teams'&&S.summary.player?' · '+esc(S.summary.player)+"'s go":''}</div><p class="sub">${S.summary.gained} correct answer${S.summary.gained===1?'':'s'} this turn.</p></div><div class="card" style="flex:1 0 auto"><div class="row" style="margin-bottom:8px"><h3>📊 SCORES SO FAR</h3><span class="pill bowlbig">🛟 ${S.remaining.length} left in pool</span></div>${tally.map((p,i)=>`<div class="row" style="padding:10px 0;${i<tally.length-1?'border-bottom:1px solid #334155':''}"><b style="color:${p.color}">${i===0&&p.points>0?'🥇 ':''}${p.icon} ${esc(p.name)}</b><span class="score" style="font-size:24px">${p.points}</span></div>`).join('')}</div>${upNextHTML()}<div class="actions" style="grid-template-columns:1fr"><button class="btn primary action" id="nextturn">NEXT PLAYER →</button></div></div>`}
+function summaryUI(){let tally=S.people.map((p,i)=>({...p,name:uname(p),points:S.points[i],ti:i,cr:stars(winsOf(i))})).sort((a,b)=>b.points-a.points);return `<div class="page live"><div class="hero"><div class="emblem">⏱️</div><h1 class="gold">TIME'S UP!</h1><h2>TURN COMPLETE</h2>${S.online?'':'<p class="sub">Pass the phone to the next player.</p>'}</div><div class="card"><div class="row"><b>${S.summary.icon} ${esc(S.summary.name)}</b><span class="score">+${S.summary.gained}</span></div><div class="tiny">ROUND ${S.summary.round||S.round}${S.mode==='Teams'&&S.summary.player?' · '+esc(S.summary.player)+"'s go":''}</div><p class="sub">${S.summary.gained} correct answer${S.summary.gained===1?'':'s'} this turn.</p></div><div class="card" style="flex:1 0 auto"><div class="row" style="margin-bottom:8px"><h3>📊 SCORES SO FAR</h3><span class="pill bowlbig">🛟 ${S.remaining.length} left in pool</span></div>${tally.map((p,i)=>`<div class="row" style="padding:10px 0;${i<tally.length-1?'border-bottom:1px solid #334155':''}"><b data-board style="color:${p.color}">${p.icon} ${esc(p.name)}${boardTail(p)}</b><span class="score" style="font-size:24px">${p.points}</span></div>`).join('')}</div>${upNextHTML()}<div class="actions" style="grid-template-columns:1fr"><button class="btn primary action" id="nextturn">NEXT PLAYER →</button></div></div>`}
 function markGuess(c,who){let e=S.pool.find(x=>x.eid===c?.eid&&x.name===c.name);if(e)e.guessedBy=who;if(c)c.guessedBy=who}
 function recordGuess(){if(S.current&&S.shownAt)markGuess(S.current,curPlayer().name);if(S.stats&&S.current&&S.shownAt){S.stats.guesses.push({name:S.current.name,who:curPlayer().name,team:S.mode==='Teams'?S.people[S.turn].name:'',icon:S.people[S.turn].icon,ms:Date.now()-S.shownAt,round:S.round});return true}return false}
 function recordSkip(){if(!S.stats||!S.current)return;S.turnSkipCount=(S.turnSkipCount||0)+1;let k=S.current.name,o=S.stats.skipCounts[k];if(typeof o==='number')o={n:o,rounds:[]};if(!o)o={n:0,rounds:[]};o.n++;o.rounds.push(S.round);S.stats.skipCounts[k]=o}
@@ -1168,7 +1175,7 @@ async function shareResults(t0){let t=typeof t0==='string'&&t0?t0:shareText(),b=
  try{if(navigator.share){await navigator.share({title:'Celebrity Pool results',text:t});return}}catch(e){if(e&&e.name==='AbortError')return}
  let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{let ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e2){}}
  if(b){b.textContent=ok?'✓ COPIED TO CLIPBOARD':'COULD NOT COPY';setTimeout(()=>{let b2=$('share');if(b2)b2.textContent='📤 SHARE RESULTS'},2000)}}
-function finalUI(){let list=S.people.map((p,i)=>({...p,name:uname(p),points:S.points[i]})).sort((a,b)=>b.points-a.points);return `<div class="page"><div class="hero"><div class="emblem">🏆</div><h1 class="gold">POOL CHAMPIONS</h1><h2>FINAL SCOREBOARD</h2><p class="sub">Here are your final scores!</p></div><div class="card">${list.map((p,i)=>`<div class="row" style="padding:12px 0;border-bottom:1px solid #334155"><b style="color:${p.color}">${i===0?'🥇 ':''}${p.icon} ${esc(p.name)}</b><span class="score">${p.points}</span></div>`).join('')}</div>${highlightsHTML()}${roundCard()}<button class="btn bluebtn wide" id="share">📤 SHARE RESULTS</button><button class="btn primary wide" id="samepool">🔁 NEW GAME — SAME CELEBRITIES</button><button class="btn secondary wide" id="addpool">➕ ADD MORE CELEBRITIES</button><button class="btn secondary wide" id="freshpool">🎲 NEW GAME — NEW CELEBRITIES</button>${isClient()?'':'<button class="btn secondary wide" id="reviewbtn">🔍 Review Celebrities in Pool</button>'}<button class="btn purplebtn wide" id="editgame">⚙ Edit Game</button>${isHost()?'<button class="btn danger wide" id="endroom">Close Room and End Game</button>':''}</div>`}
+function finalUI(){let list=S.people.map((p,i)=>({...p,name:uname(p),points:S.points[i],ti:i,cr:stars(winsOf(i))})).sort((a,b)=>b.points-a.points);return `<div class="page"><div class="hero"><div class="emblem">🏆</div><h1 class="gold">POOL CHAMPIONS</h1><h2>FINAL SCOREBOARD</h2><p class="sub">Here are your final scores!</p></div><div class="card">${list.map((p,i)=>`<div class="row" style="padding:12px 0;border-bottom:1px solid #334155"><b style="color:${p.color}">${i===0?'🥇 ':''}${p.icon} ${esc(p.name)}${p.cr?' '+p.cr:''}</b><span class="score">${p.points}</span></div>`).join('')}</div>${highlightsHTML()}${roundCard()}<button class="btn bluebtn wide" id="share">📤 SHARE RESULTS</button><button class="btn primary wide" id="samepool">🔁 NEW GAME — SAME CELEBRITIES</button><button class="btn secondary wide" id="addpool">➕ ADD MORE CELEBRITIES</button><button class="btn secondary wide" id="freshpool">🎲 NEW GAME — NEW CELEBRITIES</button>${isClient()?'':'<button class="btn secondary wide" id="reviewbtn">🔍 Review Celebrities in Pool</button>'}<button class="btn purplebtn wide" id="editgame">⚙ Edit Game</button>${isHost()?'<button class="btn danger wide" id="endroom">Close Room and End Game</button>':''}</div>`}
 function drawBatch(n){let a=db.filter(x=>!S.catOff.includes(x.category));for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n).map(x=>({...x,addedBy:'Auto-filled',guessedBy:'Unguessed'}))}
 function prepare(){if(!S.pool.length){modal('The pool is empty','Add at least one name before starting.',[['Back to add',()=>{S.page='entry';render()}]]);return}S.page='confirm';render()}
 function startGame(){saveLast();S.round=1;S.stats={turns:[],guesses:[],skipCounts:{}};S.pool.forEach((e,i)=>{e.eid=i;e.guessedBy='Unguessed'});S.remaining=[...S.pool];S.points=Array(S.people.length).fill(0);S.gameSkips=Array(S.people.length).fill(S.skips);S.gameClues=Array(S.people.length).fill(S.clues);S.turn=0;S.rot=Array(S.people.length).fill(0);S.advanceOnResume=false;S.started=true;S.paused=false;S.turnStart=0;S.page='ready';render()}
@@ -1228,10 +1235,7 @@ on('backsettings',()=>{S.page=S.online?'olobby':'setup';render()});
 on('statsbtn',()=>{S.statsBack=S.page;S.page='stats';render()});
 on('statsback',()=>{S.page=S.statsBack||'home';render()});
 on('share',shareResults);
-{let u=$('undo');if(u){let t=null;const stopH=()=>{clearTimeout(t);t=null;u.classList.remove('holding')};
- u.onpointerdown=e=>{e.preventDefault();u.classList.add('holding');t=setTimeout(()=>{stopH();undoCorrect()},1000)};
- ['pointerup','pointerleave','pointercancel'].forEach(ev=>u['on'+ev]=()=>{if(t){stopH();u.textContent='⏱ HOLD 1s';setTimeout(()=>{let x=$('undo');if(x)x.textContent='↩ UNDO'},1200)}});
- u.oncontextmenu=e=>e.preventDefault()}}
+holdUndo(()=>undoCorrect());
 on('saverules',()=>{applyRules();resumeGame()});
 on('cancelrules',()=>modal('Cancel changes?','Your rule changes will be discarded and the game resumes as it was.',[['Keep editing',()=>{}],['Yes, cancel & resume',()=>{restoreRules();resumeGame()}]]));
 }
@@ -1306,7 +1310,7 @@ async function lockScreen(){try{if('wakeLock' in navigator&&!ONL.wl){ONL.wl=awai
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.online)lockScreen()});
 const newCid=()=>'p'+Math.random().toString(36).slice(2,10);
 const newCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ';return Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('')};
-const rosterList=()=>Object.entries(ONL.roster||{}).map(([cid,p])=>({cid,...p})).sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0)||(a.cid<b.cid?-1:1));
+const rosterList=()=>Object.entries(ONL.roster||{}).map(([cid,p])=>({cid,...p})).filter(p=>!p.left).sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0)||(a.cid<b.cid?-1:1));
 function newGameReset(){S.seed=0;S.started=false;S.paused=false;S.pool=[];S.draft=[];S.count=LAST.count||2;S.mode=LAST.mode||'Teams';S.players=[];S.teamNames=[];S.sizes=(LAST.sizes||[]).slice();S.tp=[];S.entrant=0;S.tally=0;S.back='';S.icons=[];S.iconPick=-1;S.rot=[];S.specCount=0;S.specNames=[];S.specCids=[];S.specOpen=false;S.hcOpen=false;S.phc={};S.maxPool=Infinity;S.maxPer=Infinity;S.advanceOnResume=false;S.snap=null;S.stats=null;people()}
 function storeSession(){try{if(isClient())localStorage.setItem('cvip_online',JSON.stringify(S.online));else localStorage.removeItem('cvip_online')}catch(e){}}
 
@@ -1332,7 +1336,7 @@ async function onlineRejoin(sess){
  S.online={code:sess.code,role:'client',cid:sess.cid,name:sess.name};ONL.closed=false;ONL.state=null;ONL.secret=null;ONL.tally=0;
  let me=await RR('players/'+sess.cid).once('value');if(!me.exists()){let st=(await RR('state').once('value')).val();if(st&&st.phase&&st.phase!=='pregame'){S.online=null;throw new Error('That game has already started without you.')}await RR('players/'+sess.cid).set({name:sess.name,online:true,joinedAt:srv()})}else await RR('players/'+sess.cid+'/online').set(true);
  attachClient()}
-function leaveRoom(){let o=S.online;try{if(o&&ONL.db){if(o.role==='client')RR('players/'+o.cid).remove()}}catch(e){}detach();S.online=null;ONL.state=null;ONL.secret=null;ONL.roster={};storeSession();S.page='home';render()}
+function leaveRoom(){let o=S.online;try{if(o&&ONL.db){if(o.role==='client'&&(ONL.roster||{})[o.cid])RR('players/'+o.cid).update({left:true,online:false,ready:false})}}catch(e){}detach();S.online=null;ONL.state=null;ONL.secret=null;ONL.roster={};storeSession();S.page='home';render()}
 function closeRoom(){try{if(isHost()&&ONL.db)RR('').remove()}catch(e){}detach();S.online=null;S.specCids=[];S.page='home';render()}
 function onlineResumeHost(){whenFirebase(ok=>{if(!ok||!S.online||!isHost())return;attachHost();render()})}
 
@@ -1415,6 +1419,7 @@ function attachClient(){detach();const cid=S.online.cid;
  listen(RR('players'),'value',s=>{ONL.roster=s.val()||{};ONL.rosterLoaded=true;clientSync()});
  listen(RR('secret/'+cid),'value',s=>{ONL.secret=s.val();clientSync()});
  listen(RR('meta'),'value',s=>{if(!s.exists())roomClosed()});
+ listen(RR('bannedDevices/'+DEV),'value',s=>{if(s.val()&&isClient()){ONL.roster={};leaveRoom();modal('Banned from room',BANMSG,[['OK',()=>{}]])}});
  presence(cid);
  ONL.tmr=setInterval(clientTick,100);lockScreen();storeSession();S.page='oclient';render()}
 const rosterArr=rosterList;
@@ -1423,8 +1428,8 @@ function clientTime(){let st=ONL.state;return st&&st.timer?Math.max(0,Math.ceil(
 function preSig(){let st=ONL.state||{};return JSON.stringify([st.page,st.mode,(st.teams||[]).map(t=>t.name),rosterList().map(p=>[p.cid,p.name,p.team,p.online])])}
 function clientPre(){const st=ONL.state||{},me=S.online.cid,list=rosterList(),mine=(ONL.roster||{})[me]||{},tal=st.tallies||{},tl=teamOf(mine,st);
  return `<div class="page"><h1>Add Celebrities To The Pool</h1><p class="sub">You're in as <b>${esc(S.online.name)}</b>${tl?' · '+esc(tl):''}. Waiting for the host to start.</p><p class="sub" id="limban">Add as many celebrities as you like</p><div class="card"><h3>ADD CELEBRITIES</h3><div class="row"><label style="margin:0">CELEBRITY / CHARACTER NAME</label><button class="pill" id="csuggest">🎲 Suggest</button></div><input id="cname" type="text" placeholder="Enter a name" autocomplete="off" style="margin-top:6px"><label>OPTIONAL CLUE</label><input id="cclue" type="text" placeholder="A helpful clue (optional)" autocomplete="off"><div class="tiny" id="cmsg" style="min-height:16px;margin-top:6px;color:#86efac;transition:opacity .5s"></div><button class="btn primary action" id="csave" style="width:100%;margin-top:8px">＋ SAVE & ADD MORE</button><div class="row" style="margin-top:10px"><span class="pill selected" style="font-size:14px;font-weight:900"><span id="leftlab">✍️ This turn: <span id="ctally">${ONL.tally}</span></span></span><span class="pill selected" id="cpool">🛟 ${st.poolCount||0} in pool</span></div></div><div class="card"><h3>PLAYERS (${list.length})</h3>${list.map(p=>`<div class="row" style="padding:6px 0;border-bottom:1px solid #334155;opacity:${p.online===false?.5:1}"><span>${esc(p.name)}${p.cid===me?' <span class="tiny">(you)</span>':''}${p.host?' <span class="tiny">(host)</span>':''}<div class="tiny">${p.team===-1?'':esc(teamOf(p,st))}</div></span><b id="ct-${p.cid}">${tal[p.cid]||0}</b></div>`).join('')}<p class="tiny" style="margin:8px 0 0">The number is how many celebrities each person has added.</p></div></div>`}
-function clientSummary(st){const s=st.summary||{},up=st.upnext;return `<div class="page live"><div class="hero"><div class="emblem">⏱️</div><h1 class="gold">TIME'S UP!</h1><h2>TURN COMPLETE</h2></div><div class="card"><div class="row"><b>${s.icon||''} ${esc(s.name)}</b><span class="score">+${s.gained}</span></div><div class="tiny">ROUND ${s.round}${s.tm&&s.player?' · '+esc(s.player)+"'s go":''}</div><p class="sub">${s.gained} correct answer${s.gained===1?'':'s'} this turn.</p></div><div class="card" style="flex:1 0 auto"><div class="row" style="margin-bottom:8px"><h3>📊 SCORES SO FAR</h3><span class="pill bowlbig">🛟 ${st.remaining} left in pool</span></div>${(st.tally||[]).map((p,i,a)=>`<div class="row" style="padding:10px 0;${i<a.length-1?'border-bottom:1px solid #334155':''}"><b style="color:${p.color}">${i===0&&p.points>0?'🥇 ':''}${p.icon} ${esc(p.name)}</b><span class="score" style="font-size:24px">${p.points}</span></div>`).join('')}</div>${up?`<div class="upnext" style="border-color:${up.color}">Up Next: <b>${up.icon} ${esc(up.player)}</b>${up.team?` <span class="tiny">(${esc(up.team)})</span>`:''} <span class="tiny">· ROUND ${up.round}</span></div>${up.cid===S.online.cid?'<button class="btn readyup wide action" id="readyup">Ready Up</button>':''}`:''}</div>`}
-function clientFinal(st){const f=st.fin||{list:[]};return `<div class="page"><div class="hero"><div class="emblem">🏆</div><h1 class="gold">POOL CHAMPIONS</h1><h2>FINAL SCOREBOARD</h2><p class="sub">Here are your final scores!</p></div><div class="card">${(f.list||[]).map((p,i)=>`<div class="row" style="padding:12px 0;border-bottom:1px solid #334155"><b style="color:${p.color}">${i===0?'🥇 ':''}${p.icon} ${esc(p.name)}</b><span class="score">${p.points}</span></div>`).join('')}</div>${f.hl||''}${f.rounds||''}<button class="btn bluebtn wide" id="share">📤 SHARE RESULTS</button><p class="sub" style="text-align:center">Waiting for the host to start another game…</p><button class="btn danger wide" id="oleave">LEAVE ROOM</button></div>`}
+function clientSummary(st){const s=st.summary||{},up=st.upnext;return `<div class="page live"><div class="hero"><div class="emblem">⏱️</div><h1 class="gold">TIME'S UP!</h1><h2>TURN COMPLETE</h2></div><div class="card"><div class="row"><b>${s.icon||''} ${esc(s.name)}</b><span class="score">+${s.gained}</span></div><div class="tiny">ROUND ${s.round}${s.tm&&s.player?' · '+esc(s.player)+"'s go":''}</div><p class="sub">${s.gained} correct answer${s.gained===1?'':'s'} this turn.</p></div><div class="card" style="flex:1 0 auto"><div class="row" style="margin-bottom:8px"><h3>📊 SCORES SO FAR</h3><span class="pill bowlbig">🛟 ${st.remaining} left in pool</span></div>${(st.tally||[]).map((p,i,a)=>`<div class="row" style="padding:10px 0;${i<a.length-1?'border-bottom:1px solid #334155':''}"><b data-board style="color:${p.color}">${p.icon} ${esc(p.name)}${boardTail(p)}</b><span class="score" style="font-size:24px">${p.points}</span></div>`).join('')}</div>${up?`<div class="upnext" style="border-color:${up.color}">Up Next: <b>${up.icon} ${esc(up.player)}</b>${up.team?` <span class="tiny">(${esc(up.team)})</span>`:''} <span class="tiny">· ROUND ${up.round}</span></div>${up.cid===S.online.cid?'<button class="btn readyup wide action" id="readyup">Ready Up</button>':''}`:''}</div>`}
+function clientFinal(st){const f=st.fin||{list:[]};return `<div class="page"><div class="hero"><div class="emblem">🏆</div><h1 class="gold">POOL CHAMPIONS</h1><h2>FINAL SCOREBOARD</h2><p class="sub">Here are your final scores!</p></div><div class="card">${(f.list||[]).map((p,i)=>`<div class="row" style="padding:12px 0;border-bottom:1px solid #334155"><b style="color:${p.color}">${i===0?'🥇 ':''}${p.icon} ${esc(p.name)}${p.cr?' '+p.cr:''}</b><span class="score">${p.points}</span></div>`).join('')}</div>${f.hl||''}${f.rounds||''}<button class="btn bluebtn wide" id="share">📤 SHARE RESULTS</button><p class="sub" style="text-align:center">Waiting for the host to start another game…</p><button class="btn danger wide" id="oleave">LEAVE ROOM</button></div>`}
 function clientUI(){const st=ONL.state;
  if(ONL.closed)return `<div class="page"><h1>Room closed</h1><p class="sub">The host closed this room.</p><button class="btn primary wide" id="oleave">BACK TO HOME</button></div>`;
  if(!st)return `<div class="page"><h1>Connecting…</h1><p class="sub">Joining room ${esc(S.online.code)}…</p><button class="btn secondary wide" id="oleave">CANCEL</button></div>`;
@@ -1441,7 +1446,7 @@ function clientViewPage(){const st=ONL.state;if(!st||ONL.closed)return 'final';c
 function viewPage(){return S.page==='oclient'?clientViewPage():S.page}
 function clientSync(){if(!isClient())return;const st=ONL.state;if(st)ONL.seq=st.seq||0;
  cdSync();
- if(ONL.rosterLoaded&&st&&!ONL.closed&&!(ONL.roster||{})[S.online.cid]&&!ONL.leaving){ONL.leaving=true;RR('meta').once('value').then(m=>{ONL.leaving=false;if(!isClient())return;if(!m.exists())return roomClosed();leaveRoom();modal('Removed from room','The host removed you from this room.',[['OK',()=>{}]])});return}
+ if(ONL.rosterLoaded&&st&&!ONL.closed&&(!(ONL.roster||{})[S.online.cid]||ONL.roster[S.online.cid].left)&&!ONL.leaving){ONL.leaving=true;RR('meta').once('value').then(m=>{ONL.leaving=false;if(!isClient())return;if(!m.exists())return roomClosed();leaveRoom();modal('Removed from room','The host removed you from this room.',[['OK',()=>{}]])});return}
  if(S.page!=='oclient')return;
  if(st&&st.page==='pregame'&&ONL.pageKey==='pregame'&&preSig()===ONL.sig&&$('cpool')){$('cpool').textContent='🛟 '+(st.poolCount||0)+' in pool';let tal=st.tallies||{};rosterList().forEach(p=>{let e=$('ct-'+p.cid);if(e)e.textContent=tal[p.cid]||0});limSync();return}
  const nm=$('cname'),cl=$('cclue'),keep=nm?[nm.value,cl.value,document.activeElement===nm,document.activeElement===cl]:null;
@@ -1470,9 +1475,7 @@ function clientWire(){const on=(id,fn)=>{let e=$(id);if(e)e.onclick=fn};
  on('skipgo',()=>modal('Skip your go?','You will miss this turn and play moves on to the next player.',[['Cancel',()=>{}],['Yes, skip my go',()=>sendAct('skipgo')]]));
  on('correct',()=>{beep('ping');sendAct('correct',true)});on('skip',()=>{beep('buzz');sendAct('skip',true)});on('showclue',()=>sendAct('clue',true));
  on('share',()=>shareResults(ONL.state&&ONL.state.fin?ONL.state.fin.share:''));
- {let u=$('undo');if(u){let t=null;const stopH=()=>{clearTimeout(t);t=null;u.classList.remove('holding')};
-  u.onpointerdown=e=>{e.preventDefault();u.classList.add('holding');t=setTimeout(()=>{stopH();sendAct('undo',true)},1000)};
-  ['pointerup','pointerleave','pointercancel'].forEach(ev=>u['on'+ev]=()=>{if(t){stopH();u.textContent='⏱ HOLD 1s';setTimeout(()=>{let x=$('undo');if(x)x.textContent='↩ UNDO'},1200)}});u.oncontextmenu=e=>e.preventDefault()}}}
+ holdUndo(()=>sendAct('undo',true));}
 
 /* ---------- host lobby + home online card ---------- */
 function onlineCard(){if(S.online&&isHost())return `<div class="card"><h3>🌐 ONLINE ROOM ${esc(S.online.code)}</h3><p class="tiny">${Object.keys(ONL.roster||{}).length} connected${S.started?' · game in progress':''}</p><div class="wrap">${!S.started?'<button class="btn secondary" id="oroom">Open room lobby</button>':''}<button class="btn danger" id="oclose">Close room</button></div></div>`;
@@ -1516,15 +1519,18 @@ onlineCreate=async name=>{need();cleanup();await create0(name);storeSession();aw
 async function enter(code,cid,name){RJ=null;
  let room=(await rref(code).once('value')).val();if(!room||!room.meta)throw new Error('Room '+code+' was not found.');
  if(cid===room.meta.host&&room.hostDeviceId===DEV)return becomeHost(code,room);
+ if((room.bannedDevices||{})[DEV]){RJ=null;S.online=null;storeSession();throw new Error(BANMSG)}
  let ro=room.players||{},p=ro[cid];
  S.online={code,role:'client',cid,name:p?p.name:name};Object.assign(ONL,{closed:false,state:null,secret:null,roster:ro,tally:0,pageKey:''});
- if(p)await RR('players/'+cid+'/online').set(true);
+ if(p)await RR('players/'+cid).update({online:true,left:false});
  else{let n={name,online:true,joinedAt:srv(),icon:PIC};if(room.meta.phase!=='pregame')n.team=-1;await RR('players/'+cid).set(n)}
- attachClient()}
-onlineJoin=async(code,name)=>{need();let ro=(await rref(code,'players').once('value')).val()||{},hit=Object.entries(ro).find(([,p])=>(p.name||'').toLowerCase()===name.toLowerCase()),cid=newCid();
- if(hit){if(await ask('A player named '+hit[1].name+' is already in this room. Reclaim this player?'))cid=hit[0];
-  else{let n=2,b=name,names=Object.values(ro).map(p=>p.name.toLowerCase());while(names.includes(name.toLowerCase()))name=b+' '+n++}}
- await enter(code,cid,name)};
+ await RR('players/'+cid+'/dev').set(DEV);attachClient()}
+onlineJoin=async(code,name)=>{need();if((await rref(code,'bannedDevices/'+DEV).once('value')).exists())throw new Error(BANMSG);
+ for(;;){const ro=(await rref(code,'players').once('value')).val()||{},hit=Object.entries(ro).find(([,p])=>String(p.name||'').toLowerCase()===name.toLowerCase());
+  if(!hit)return enter(code,newCid(),name);
+  if(!hit[1].left||hit[1].banned){modal('Name taken, choose something else','',[['OK',()=>render()]]);return}
+  if(await new Promise(q=>modal('Welcome back?',hit[1].name+' left this room earlier.',[['Reclaim Spot',()=>q(true)],['Join as New Player',()=>q(false)]])))return enter(code,hit[0],hit[1].name);
+  name=await newName();if(!name)return render()}};
 async function becomeHost(code,room){
  let raw=room.hostSave,local=store.get('cvip_save'),o=local&&local.online&&local.online.code===code?local:(raw?JSON.parse(raw,infRev):null);
  newGameReset();if(o)Object.assign(S,o);
@@ -1617,7 +1623,7 @@ document.addEventListener('click',e=>{let t=e.target.closest('[data-like],[data-
  else if(d.ready!=null)RR(me+'/ready').set(!!d.ready);
  else if(d.picker!=null)modalroot.innerHTML=`<div class="modalbg" id="picker"><div class="modal icongrid">${ICONS.map(i=>`<button class="icopt" data-icon="${i}">${i}</button>`).join('')}</div></div>`;
  else if(d.icon){RR(me+'/icon').set(d.icon);modalroot.innerHTML=''}
- else if(d.rmv)lastInTeam(d.rmv)?block():modal('Remove player?',ONL.roster[d.rmv].name+' will be removed.',[['Cancel',()=>{}],['Remove',()=>RR('players/'+d.rmv).remove()]])});
+ else if(d.rmv)lastInTeam(d.rmv)?block():removeFlow(d.rmv)});
 
 /* render wrapper */
 const render0=render;render=()=>{render0();
@@ -1645,7 +1651,7 @@ hostResume=()=>modal('Resume as host?','Only use this if you are the room host.'
 checkRejoin=()=>{let s=sess();if(!s)return;whenFirebase(async ok=>{if(!ok)return;try{let m=(await rref(s.roomCode,'meta').once('value')).val();if(m){RJ={...s,isHost:m.host===s.playerId};if(S.page==='home')render()}}catch(e){}})};
 const dropPresence=()=>{try{if(S.online&&ONL.db)RR('players/'+S.online.cid+'/online').onDisconnect().cancel()}catch(e){}};
 const leave0=leaveRoom;leaveRoom=()=>{dropPresence();RJ=null;HC='';leave0()};
-function roomClosed(){if(!isClient())return;leaveRoom();modal('The host has closed the room','You are back on the home screen.',[['OK',()=>{}]])}
+function roomClosed(){if(!isClient())return;ONL.roster={};leaveRoom();modal('The host has closed the room','You are back on the home screen.',[['OK',()=>{}]])}
 closeRoom=()=>{dropPresence();const ref=isHost()&&ONL.db?RR(''):null;detach();try{if(ref)ref.remove()}catch(e){}
  Object.assign(S,{online:null,specCids:[],started:false,paused:false,back:'',pool:[],remaining:[],current:null,atFinal:false,page:'home'});ONL.roster={};RJ=null;HC='';clearSave();storeSession();render()};
 function editGame(){stop();Object.assign(S,{seed:0,started:false,paused:false,atFinal:false,advanceOnResume:false,current:null,remaining:[],draft:[],tally:0,ev:null,stats:null,summary:null});
@@ -1699,7 +1705,7 @@ function readyBtns(v,r){let me=mine(),host=r.host&&!isClient(),h='';
  if(S.online){if(me.brk)h+=xb('green action','back','↩ Jump Back In');h+=liveBtn()}
   return h}
 function liveHTML(){let c=isClient(),st=c?ONL.state||{}:{},sc=(c?st.scores:scoresArr())||[],n=c?st.remaining??st.poolCount:S.remaining.length+(S.current?1:0),hl=c?st.live?.hl:highlightsHTML();
- return `<div class="page"><h1>Live Stats &amp; Highlights</h1>${xb('secondary','liveback','Return to Game')}<div class="card"><p>🛟 ${n||0} left in pool</p>${sc.map(p=>`<div class="row"><b>${p.icon} ${esc(p.name)}</b><span class="score">${p.points}</span></div>`).join('')}</div>${hl||'<p class="sub">Likes and highlights will appear here as the game goes.</p>'}</div>`}
+ return `<div class="page"><h1>Live Stats &amp; Highlights</h1>${xb('secondary','liveback','Return to Game')}<div class="card"><p>🛟 ${n||0} left in pool</p>${sc.map(p=>`<div class="row"><b>${p.icon} ${esc(p.name)}${p.cr?' '+p.cr:''}</b><span class="score">${p.points}</span></div>`).join('')}</div>${hl||'<p class="sub">Likes and highlights will appear here as the game goes.</p>'}</div>`}
 function closeLive(){clearInterval(closeLive.t);$('live')?.remove()}
 function thumb(){let f=document.createElement('div'),r=document.querySelector('.poolcount')?.getBoundingClientRect();
  let x=innerWidth/2,y=r?Math.max(34,r.top-14):innerHeight/3;
@@ -1763,11 +1769,12 @@ function poolSvg(n,seed){let h='';for(let i=0;i<n;i++)h+=swimmer(i,seed);
  for(let k=0;k<Math.floor(n/10);k++){const r=slotRnd(seed,1000+k);h+=`<g transform="translate(${(24+r()*272).toFixed(1)} ${(20+r()*36).toFixed(1)}) rotate(${(r()*30-15).toFixed(0)})">${POOL_ITEMS[order[k]]}</g>`}
  return `<svg class="poolart" data-st="${n}-${seed}" viewBox="-14 -16 348 108" role="img" aria-label="Swimming pool with ${n} swimmers"><rect x="-14" y="-16" width="348" height="108" rx="16" fill="#e0f2fe"/><rect x="7" y="7" width="306" height="62" rx="9" fill="#06b6d4" stroke="#0284c7" stroke-width="4"/><path class="rip" d="M24 18q8-5 16 0t16 0M118 62q8-5 16 0t16 0M214 20q8-5 16 0t16 0" fill="none" stroke="#cffafe" stroke-width="2"/>${h}</svg>`}
 const TROPHY='<svg viewBox="0 0 64 64" width="56" height="56" aria-label="Pool champion float"><circle cx="32" cy="27" r="19" fill="none" stroke="#b45309" stroke-width="13"/><circle cx="32" cy="27" r="19" fill="none" stroke="#fbbf24" stroke-width="10"/><circle cx="32" cy="27" r="19" fill="none" stroke="#fff" stroke-width="10" stroke-dasharray="9 20.85"/><path d="M23 33l-2-13 6 5 5-9 5 9 6-5-2 13z" fill="#fde047" stroke="#92400e" stroke-width="1.5"/><path d="M4 56q7-7 14 0t14 0t14 0t14 0" fill="none" stroke="#0284c7" stroke-width="5" stroke-linecap="round"/></svg>';
-function champKey(i){let p=S.people[i];return S.mode==='Teams'?uname(p):(S.players[p.members[0]]?.cid||bare(uname(p)))}
-function champNames(){let c=S.champ;if(!c||c.mode!==S.mode)return [];return S.people.map((p,i)=>c.keys.includes(champKey(i))?bare(uname(p)):'').filter(Boolean)}
+function champKey(i){let p=S.people[i];return S.mode==='Teams'?'T'+i:(S.players[p.members[0]]?.cid||bare(uname(p)))}
+const winsOf=i=>S.champ?.w?.[S.mode+':'+champKey(i)]||0,stars=n=>n>5?'👑x'+n:'👑'.repeat(n);
+function champNames(){const w=S.people.map((_,i)=>winsOf(i)),top=Math.max(0,...w);return top&&w.filter(x=>x===top).length===1?[bare(uname(S.people[w.indexOf(top)]))]:[]}
 function setText(e,t){if(e&&e.textContent!==t)e.textContent=t}
 function crown(names){if(!names.length)return;const re=new RegExp('(?<![\\p{L}\\p{N}]|👑 )('+names.map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}\\p{N}])','gu');
- [app,$('live')].forEach(root=>{if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentElement.closest('.celebrity,option,textarea,svg'))continue;let t=n.nodeValue.replace(re,'👑 $1');if(t!==n.nodeValue)n.nodeValue=t}})}
+ [app,$('live')].forEach(root=>{if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentElement.closest('.celebrity,option,textarea,svg,[data-board]'))continue;let t=n.nodeValue.replace(re,'👑 $1');if(t!==n.nodeValue)n.nodeValue=t}})}
 function paint(){const c=isClient(),st=c?ONL.state||{}:{},vp=viewPage(),q=x=>app.querySelector(x),spec=!!S.online&&mine().team===-1;
  document.body.classList.toggle('spectating',spec);
  if(S.online&&vp==='entry'){let card=$('entrant')?.parentElement;card?.querySelector(':scope>label')?.remove();card?.querySelector(':scope>.row>.pill.selected')?.remove();let a=$('addedby');if(a&&a.textContent.startsWith('Added by'))a.textContent='You added: '+a.textContent.split(': ').pop()}
@@ -1783,9 +1790,9 @@ function paint(){const c=isClient(),st=c?ONL.state||{}:{},vp=viewPage(),q=x=>app
  let art=q('.poolart');
  if(art&&(!at||art.dataset.st!==key)){art.remove();art=null}
  if(at&&!art)at.insertAdjacentHTML('afterend',poolSvg(count,seed));
- if(vp!=='final')crown((c?st.champ:champNames())||[])}
-const finishV=finish;finish=(...a)=>{finishV(...a);setAllReady(false);let top=Math.max(0,...S.points);if(S.page==='final'&&top>0){S.champ={mode:S.mode,keys:S.people.map((p,i)=>S.points[i]===top?champKey(i):null).filter(Boolean)};render()}};
-const resetV=newGameReset;newGameReset=()=>{S.champ=null;resetV()};
+ if(['ready','countdown','active','timesup','summary'].includes(vp))crown((c?st.champ:champNames())||[])}
+const finishV=finish;finish=(...a)=>{finishV(...a);setAllReady(false);let top=Math.max(0,...S.points);if(S.page==='final'&&top>0){S.champ={w:{...S.champ?.w}};S.people.forEach((p,i)=>{if(S.points[i]===top){const k=S.mode+':'+champKey(i);S.champ.w[k]=(S.champ.w[k]||0)+1}});render()}};
+const resetV=newGameReset;newGameReset=()=>{if(!S.online)S.champ=null;resetV()};
 const closeV=closeRoom;closeRoom=()=>{S.champ=null;closeV()};
 const favV=loadFav;loadFav=f=>{favV({...f,icons:f.icons.map(i=>i==='👑'?'🦆':i)});S.champ=null};
 specBtn=()=>{if(!S.online)return '';let on=mine().team===-1;return `<div id="specbox">${xb(on?'specon':'specoff','spec',on?'✓ Playing as Spectator':'Play as Spectator')}${on?'<p class="tiny">You can add celebrities and give likes, but you won’t be an active player during the game.</p>':''}</div>`};
@@ -1881,6 +1888,7 @@ function playerMenu(){const me=mine(),brk=!!me.brk,busy=ownTurnLive();
 hostMenu=()=>{const fin=S.page==='final',game=S.started&&!fin&&S.page!=='home',pre=!S.started&&['entry','pass','confirm','auto'].includes(S.page),me=S.online?mine():{};
  const ask=(t,d,l,fn)=>()=>modal(t,d,[['Cancel',()=>{}],[l,fn]]);
  showMenu('Host Menu',[
+  ...(S.online?[['📱 Show Join Room QR Code','secondary',true,'',showQR]]:[]),
   ['✎ Edit Players and Teams','secondary',game||pre,'',()=>game?stopFirst(()=>{toReady();if(S.page==='ready'){S.page='names';render()}}):goEdit()],
   ['⚙ Edit Game Rules','secondary',game||pre,'',()=>game?stopFirst(()=>{toReady();if(S.page==='ready')enterRules()}):(S.page=S.online?'olobby':'setup',render())],
   ['⚖ Disputes','secondary',game,'',()=>stopFirst(()=>{toReady();if(S.page==='ready')disputes()})],
@@ -1893,7 +1901,7 @@ $('homeBtn').onclick=()=>isClient()?playerMenu():hostMenu();
 const menuBtnSync=()=>{$('homeBtn').style.display=S.page==='home'&&!localGame()?'none':''};
 const render274=render;render=()=>{render274();menuBtnSync()};menuBtnSync();
 /* footer refresh + update check (works without a service worker) */
-const APP_VER='27.7.5';
+const APP_VER='28';
 async function hardRefresh(){const f=document.querySelector('footer');try{await fetch(location.href,{cache:'reload'})}catch(e){f.textContent='You’re offline — try again when connected';return}
  try{for(const r of await navigator.serviceWorker?.getRegistrations()||[])await r.unregister()}catch(e){}
  try{for(const k of await caches.keys())await caches.delete(k)}catch(e){}
@@ -1921,6 +1929,35 @@ function withRecap(html,sm){if(!sm)return html;const list=sm.recap||[],open=reca
 const sum277=summaryUI;summaryUI=()=>withRecap(sum277(),S.summary);
 const cs277=clientSummary;clientSummary=st=>withRecap(cs277(st),st.summary);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-recap]');if(!b)return;const open=!b.nextElementSibling.classList.contains('open');recapOpen=open?+b.dataset.recap:null;b.nextElementSibling.classList.toggle('open',open);b.setAttribute('aria-expanded',open);b.querySelector('span').textContent=open?'▴':'▾'});
+/* ===== V28 ===== */
+const BANMSG='You have been banned from this room by the host';
+const scoreRow=(p,i)=>({icon:p.icon,name:uname(p),color:p.color,points:S.points[i]||0,ti:i,cr:stars(winsOf(i))});
+scoresArr=()=>S.people.map(scoreRow).sort((a,b)=>b.points-a.points);
+function boardTail(p){const tm=(isClient()?ONL.state?.mode:S.mode)==='Teams';return(S.online&&tm&&mine().team===p.ti?' <span class="tiny">(your team)</span>':'')+(p.cr?' '+p.cr:'')}
+function newName(){return new Promise(q=>{const ask=msg=>{modalroot.innerHTML=`<div class="modalbg"><div class="modal"><h2>Join as New Player</h2><p class="sub">${msg}</p><input id="nn" type="text" maxlength="20" placeholder="New name"><button class="btn primary wide" id="nnok">Join</button><button class="btn secondary wide" id="nnx">Cancel</button></div></div>`;
+ $('nnx').onclick=()=>{modalroot.innerHTML='';q('')};$('nnok').onclick=()=>{const v=$('nn').value.trim();if(!v)return;const taken=Object.values(ONL.lastRo||{}).some(p=>String(p.name||'').toLowerCase()===v.toLowerCase());if(taken)return ask('Name taken, choose something else');modalroot.innerHTML='';q(v)}};
+ rref(HC.trim().toUpperCase(),'players').once('value').then(x=>{ONL.lastRo=x.val()||{};ask('That name belongs to the saved spot. Pick a new one.')})})}
+function removeFlow(cid){const n=ONL.roster[cid].name,gone={left:true,online:false,ready:false};
+ modal('Remove '+n+'?','Removed players can rejoin later.',[['Cancel',()=>{}],['Remove',()=>RR('players/'+cid).update(gone)],['Remove and Ban from Room',()=>modal('Remove and ban '+n+'?','They cannot rejoin this room.',[['Cancel',()=>{}],['Remove and Ban',()=>ban(cid,false)],['Remove, Ban and Delete '+n+'’s Celebrities',()=>ban(cid,true)]])]])}
+function ban(cid,wipe){const x=ONL.roster[cid];
+ if(x.dev)RR('bannedDevices/'+x.dev).set(true);
+ if(wipe){const mineUnguessed=e=>e&&e.byCid===cid&&(!e.guessedBy||e.guessedBy==='Unguessed');S.remaining=S.remaining.filter(e=>!mineUnguessed(e));S.pool=S.pool.filter(e=>!mineUnguessed(e));if(mineUnguessed(S.current))S.current=null}
+ RR('players/'+cid).update({left:true,banned:true,online:false,ready:false});saveGame();publishState();
+ modal('Player banned',x.name+' banned from room. They can rejoin if a new room is created.',[['Return to Game',()=>{if(S.page==='names')$('namesdone')?.click()}]])}
+function showQR(){const code=S.online.code,base=location.protocol.startsWith('http')?location.origin+location.pathname:'https://wan7000.github.io/Celebrity-pool/';
+ modalroot.innerHTML=`<div class="modalbg"><div class="modal" style="text-align:center"><h2>Scan To Join</h2><div id="mqr" style="display:flex;justify-content:center;background:#fff;padding:12px;border-radius:12px;min-height:204px"></div><p class="rlabel">Room Code</p><h1 class="gold" style="letter-spacing:8px">${esc(code)}</h1><button class="btn primary wide" id="qrx">Return to Game</button></div></div>`;
+ if(window.QRCode)new QRCode($('mqr'),{text:base+'?room='+code,width:180,height:180});$('qrx').onclick=()=>modalroot.innerHTML=''}
+function holdUndo(fire){const u=$('undo');if(!u)return;u.oncontextmenu=e=>e.preventDefault();
+ u.onpointerdown=e=>{e.preventDefault();const b=u.getBoundingClientRect(),el=document.createElement('div');el.className='undopill';el.innerHTML='<i></i><b>UNDO</b>';
+  el.style.right=Math.max(8,innerWidth-b.right)+'px';el.style.bottom=(innerHeight-b.top+36)+'px';if(b.top<100){el.style.bottom='auto';el.style.top=(b.bottom+36)+'px'}document.body.appendChild(el);
+  const evs=['pointerup','pointercancel'],end=()=>{clearTimeout(t);el.remove();evs.forEach(v=>removeEventListener(v,end))},t=setTimeout(()=>{end();fire()},500);evs.forEach(v=>addEventListener(v,end))}}
+/* host's online ready screen mirrors the guest layout */
+const confirm28=confirmUI;confirmUI=()=>{if(!(S.online&&isHost()))return confirm28();const me=mine(),auto=S.pool.filter(e=>!e.custom).length;
+ return`<div class="page"><div class="hero"><h1>${esc(me.name||S.online.name)}</h1><button class="bigicon" data-picker>${me.icon||'🎭'}</button><div>Tap to edit</div><div class="readypill" role="status" style="align-self:center">✓ Ready to Play</div><p class="waitmsg">Gather everyone before starting</p></div><div class="card"><div class="row"><h3 style="margin:0">ENTRIES BY PLAYER</h3><span class="pill bowlbig">🛟 ${S.pool.length} in pool</span></div>${rosterList().map(p=>`<div class="row"><span>${p.icon||''} ${esc(p.name)}${tag(p)}</span><b>${S.pool.filter(e=>e.byCid===p.cid).length}</b></div>`).join('')}${auto?`<div class="row"><span>Auto-filled</span><b>${auto}</b></div>`:''}</div><div class="card"><div class="row"><span class="sub">Mode</span><b>${S.mode}</b></div><div class="row"><span class="sub">Teams / players</span><b>${S.people.length}</b></div><div class="row"><span class="sub">Turn duration</span><b>${S.duration}s</b></div></div><button class="btn primary wide" id="startgame">START GAME NOW</button><button class="btn green wide" id="addagain">Add More Celebrities</button></div>`};
+/* "You added" pill, online only */
+const lim28=limSync;limSync=()=>{lim28();const l=$('leftlab');if(!l||!S.online)return;const{p,mine:m}=limValues(),id=isClient()?'ctally':'tally';
+ l.innerHTML=p?`✍️ Entries left: ${Math.max(0,p-m)}<span id="${id}" hidden></span>`:`✍️ You added: <span id="${id}">${m}</span>`;const a=$('addedby');if(a)a.hidden=true};
+const save28=cSave;cSave=()=>{save28();limSync()};
 })();
 </script>
 </body>
