@@ -205,11 +205,24 @@ body.spectating,body.spectating #live{background:#251b3d!important}body.spectati
 .undopill b{position:relative}
 @keyframes undopop{from{transform:scale(.2);opacity:0}}
 @keyframes undofill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* V28.1 */
+.yourteam{display:inline-block;background:#0369a1;color:#fff;border-radius:99px;padding:1px 8px;font-size:11px;white-space:nowrap;vertical-align:middle}
+.page.hostready{display:flex;flex-direction:column;gap:8px}
+.hostready>*{margin-top:0;margin-bottom:0}
+.hostready .hero{padding:0;gap:3px}
+.hostready .hero>*{margin:0}
+.hostready .hero h1{font-size:24px}
+.hostready .bigicon{font-size:52px;line-height:1.15;padding:0;height:auto;min-height:0}
+.hostready .poolart{margin:0;flex:none}
+.hostready .card{padding:10px 12px;margin:0;flex:none}
+.hostready .card .row{padding:2px 0}
+.hostready .recapbtn{margin:0 0 3px}
+.hostready .btn{margin:0;min-height:46px}
 </style>
 </head>
 <body>
 <header><div class="brand"><span class="spark">✦</span>CELEBRITY <span class="gold">POOL</span></div><div class="wrap"><button class="iconbtn" id="homeBtn">☰ Menu</button><button class="iconbtn" id="muteBtn" aria-label="Toggle sound">🔊</button><button class="iconbtn" id="fsBtn" aria-label="Enter fullscreen" title="Fullscreen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg><span class="fslabel">Fullscreen</span></button></div></header>
-<main id="app"></main><footer role="button" tabindex="0" title="Tap to refresh" style="cursor:pointer">Celebrity Pool V28 - The Party Guessing Game</footer>
+<main id="app"></main><footer role="button" tabindex="0" title="Tap to refresh" style="cursor:pointer">Celebrity Pool V28.1 - The Party Guessing Game</footer>
 <div id="modalroot"></div>
 <script>
 (()=>{
@@ -1901,7 +1914,7 @@ $('homeBtn').onclick=()=>isClient()?playerMenu():hostMenu();
 const menuBtnSync=()=>{$('homeBtn').style.display=S.page==='home'&&!localGame()?'none':''};
 const render274=render;render=()=>{render274();menuBtnSync()};menuBtnSync();
 /* footer refresh + update check (works without a service worker) */
-const APP_VER='28';
+const APP_VER='28.1';
 async function hardRefresh(){const f=document.querySelector('footer');try{await fetch(location.href,{cache:'reload'})}catch(e){f.textContent='You’re offline — try again when connected';return}
  try{for(const r of await navigator.serviceWorker?.getRegistrations()||[])await r.unregister()}catch(e){}
  try{for(const k of await caches.keys())await caches.delete(k)}catch(e){}
@@ -1933,7 +1946,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-recap]');i
 const BANMSG='You have been banned from this room by the host';
 const scoreRow=(p,i)=>({icon:p.icon,name:uname(p),color:p.color,points:S.points[i]||0,ti:i,cr:stars(winsOf(i))});
 scoresArr=()=>S.people.map(scoreRow).sort((a,b)=>b.points-a.points);
-function boardTail(p){const tm=(isClient()?ONL.state?.mode:S.mode)==='Teams';return(S.online&&tm&&mine().team===p.ti?' <span class="tiny">(your team)</span>':'')+(p.cr?' '+p.cr:'')}
+function boardTail(p){const tm=(isClient()?ONL.state?.mode:S.mode)==='Teams';return(S.online&&tm&&mine().team===p.ti?' <span class="yourteam">Your team</span>':'')+(p.cr?' '+p.cr:'')}
 function newName(){return new Promise(q=>{const ask=msg=>{modalroot.innerHTML=`<div class="modalbg"><div class="modal"><h2>Join as New Player</h2><p class="sub">${msg}</p><input id="nn" type="text" maxlength="20" placeholder="New name"><button class="btn primary wide" id="nnok">Join</button><button class="btn secondary wide" id="nnx">Cancel</button></div></div>`;
  $('nnx').onclick=()=>{modalroot.innerHTML='';q('')};$('nnok').onclick=()=>{const v=$('nn').value.trim();if(!v)return;const taken=Object.values(ONL.lastRo||{}).some(p=>String(p.name||'').toLowerCase()===v.toLowerCase());if(taken)return ask('Name taken, choose something else');modalroot.innerHTML='';q(v)}};
  rref(HC.trim().toUpperCase(),'players').once('value').then(x=>{ONL.lastRo=x.val()||{};ask('That name belongs to the saved spot. Pick a new one.')})})}
@@ -1953,7 +1966,12 @@ function holdUndo(fire){const u=$('undo');if(!u)return;u.oncontextmenu=e=>e.prev
   const evs=['pointerup','pointercancel'],end=()=>{clearTimeout(t);el.remove();evs.forEach(v=>removeEventListener(v,end))},t=setTimeout(()=>{end();fire()},500);evs.forEach(v=>addEventListener(v,end))}}
 /* host's online ready screen mirrors the guest layout */
 const confirm28=confirmUI;confirmUI=()=>{if(!(S.online&&isHost()))return confirm28();const me=mine(),auto=S.pool.filter(e=>!e.custom).length;
- return`<div class="page"><div class="hero"><h1>${esc(me.name||S.online.name)}</h1><button class="bigicon" data-picker>${me.icon||'🎭'}</button><div>Tap to edit</div><div class="readypill" role="status" style="align-self:center">✓ Ready to Play</div><p class="waitmsg">Gather everyone before starting</p></div><div class="card"><div class="row"><h3 style="margin:0">ENTRIES BY PLAYER</h3><span class="pill bowlbig">🛟 ${S.pool.length} in pool</span></div>${rosterList().map(p=>`<div class="row"><span>${p.icon||''} ${esc(p.name)}${tag(p)}</span><b>${S.pool.filter(e=>e.byCid===p.cid).length}</b></div>`).join('')}${auto?`<div class="row"><span>Auto-filled</span><b>${auto}</b></div>`:''}</div><div class="card"><div class="row"><span class="sub">Mode</span><b>${S.mode}</b></div><div class="row"><span class="sub">Teams / players</span><b>${S.people.length}</b></div><div class="row"><span class="sub">Turn duration</span><b>${S.duration}s</b></div></div><button class="btn primary wide" id="startgame">START GAME NOW</button><button class="btn green wide" id="addagain">Add More Celebrities</button></div>`};
+ return`<div class="page hostready"><div class="hero"><h1>${esc(me.name||S.online.name)}</h1><button class="bigicon" data-picker>${me.icon||'🎭'}</button><div>Tap to edit</div><div class="readypill" role="status" style="align-self:center">✓ Ready to Play</div><p class="waitmsg">Gather everyone before starting</p></div><div class="card"><div class="row"><h3 style="margin:0">ENTRIES BY PLAYER</h3><span class="pill bowlbig">🛟 ${S.pool.length} in pool</span></div>${rosterList().map(p=>`<div class="row"><span>${p.icon||''} ${esc(p.name)}${tag(p)}</span><b>${S.pool.filter(e=>e.byCid===p.cid).length}</b></div>`).join('')}${auto?`<div class="row"><span>Auto-filled</span><b>${auto}</b></div>`:''}</div>${settingsSummary()}<button class="btn primary wide" id="startgame">START GAME NOW</button><button class="btn green wide" id="addagain">Add More Celebrities</button></div>`};
+function settingsSummary(){const tm=S.mode==='Teams',open=recapOpen===1,n=v=>v===Infinity?'Unlimited':v,per=(v,m)=>n(v)+(v===0?'':m==='round'?' per round':' per game');
+ const hc=h=>h?[h.extra?'+'+h.extra+'s':'',h.skips?'+'+h.skips+(h.skips>1?' skips':' skip'):'',h.clues?'+'+h.clues+(h.clues>1?' clues':' clue'):''].filter(Boolean).join(', '):'';
+ const caps=[...S.people.map((p,i)=>[uname(p),hc(S.handicaps[i])]),...(tm?S.players.map(q=>[q.name,hc(S.phc[pkey(q)])]):[])].filter(x=>x[1]);
+ const rows=[['Mode',S.mode],[tm?'Teams':'Players',tm?S.people.map(uname).join(', '):S.people.length],['Turn duration',S.duration+'s'],['Skips',per(S.skips,S.skipMode)],['Clues',per(S.clues,S.clueMode)],['Celebrities per player',S.maxPer===Infinity?'No limit':S.maxPer],['Pool limit',S.maxPool===Infinity?'No limit':S.maxPool],['Category shown',S.showCat?'Yes':'No'],...(caps.length?caps.map(([w,t])=>['Handicap: '+w,t]):[['Handicaps','None']])];
+ return`<div class="card"><button type="button" class="recapbtn" data-recap="1" aria-expanded="${open}">⚙ Game Settings Summary <span>${open?'▴':'▾'}</span></button><div class="recap${open?' open':''}"><div>${rows.map(([k,v])=>`<div class="recaprow"><span class="sub">${esc(String(k))}</span><b style="text-align:right;min-width:0">${esc(String(v))}</b></div>`).join('')}</div></div></div>`}
 /* "You added" pill, online only */
 const lim28=limSync;limSync=()=>{lim28();const l=$('leftlab');if(!l||!S.online)return;const{p,mine:m}=limValues(),id=isClient()?'ctally':'tally';
  l.innerHTML=p?`✍️ Entries left: ${Math.max(0,p-m)}<span id="${id}" hidden></span>`:`✍️ You added: <span id="${id}">${m}</span>`;const a=$('addedby');if(a)a.hidden=true};
