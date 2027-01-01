@@ -310,7 +310,7 @@ body:not(:has(#correct)) #ban.correct,body:not(:has(#correct)) #ban.skip{top:64p
 </head>
 <body>
 <header><div class="brand"><span class="spark">✦</span>CELEBRITY <span class="gold">POOL</span></div><div class="wrap"><button class="iconbtn" id="homeBtn">☰ Menu</button><button class="iconbtn" id="muteBtn" aria-label="Toggle sound">🔊</button><button class="iconbtn" id="fsBtn" aria-label="Enter fullscreen" title="Fullscreen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg><span class="fslabel">Fullscreen</span></button></div></header>
-<main id="app"></main><footer role="button" tabindex="0" title="Tap to refresh" style="cursor:pointer">Celebrity Pool V30.5 - The Party Guessing Game</footer>
+<main id="app"></main><footer role="button" tabindex="0" title="Tap to refresh" style="cursor:pointer">Celebrity Pool V30.5.1 - The Party Guessing Game</footer>
 <div id="modalroot"></div>
 <script>
 (()=>{
@@ -1307,7 +1307,7 @@ on('minus',()=>{S.count=Math.max(2,S.count-1);people();render()});on('plus',()=>
 app.querySelectorAll('[data-person]').forEach(e=>e.oninput=()=>{let i=+e.dataset.person,v=e.value.trim()||'Team '+(i+1);S.teamNames[i]=v;S.people[i].name=v});app.querySelectorAll('[data-pl]').forEach(e=>e.oninput=()=>{let i=+e.dataset.pl,[t,k]=e.dataset.pt.split(',').map(Number),v=e.value.trim();S.tp[t][k]=v;S.players[i].name=v||'Player '+(i+1)});app.querySelectorAll('[data-add]').forEach(e=>e.onclick=()=>{S.sizes[+e.dataset.add]=Math.min(8,S.sizes[+e.dataset.add]+1);people();render()});app.querySelectorAll('[data-rm]').forEach(e=>e.onclick=()=>{let [t,k]=e.dataset.rm.split(',').map(Number);if(S.sizes[t]<=1)return;S.tp[t].splice(k,1);S.sizes[t]--;people();render()});on('endgame',()=>modal('End the game?','The game finishes now and the final scores are shown.',[['Keep playing',()=>{}],['Yes, end game',()=>finish()]]));
 let range=$('duration');if(range)range.oninput=()=>{S.duration=+range.value;$('durval').textContent=S.duration+'s'};app.querySelectorAll('[data-dur]').forEach(e=>e.onclick=()=>{S.duration=+e.dataset.dur;render()});
 app.querySelectorAll('[data-dec]').forEach(e=>e.onclick=()=>{let k=e.dataset.dec;S[k]=S[k]===Infinity?3:Math.max(0,S[k]-1);render()});app.querySelectorAll('[data-inc]').forEach(e=>e.onclick=()=>{let k=e.dataset.inc;S[k]=S[k]===Infinity?Infinity:S[k]+1;render()});app.querySelectorAll('[data-inf]').forEach(e=>e.onclick=()=>{S[e.dataset.inf]=Infinity;render();if(S.online)publishState()});app.querySelectorAll('[data-cap]').forEach(e=>e.onclick=()=>{let [k,n]=e.dataset.cap.split(',');S[k]=S[k]===Infinity?(k==='maxPool'?40:5):Math.max(Math.abs(+n),S[k]+ +n);render();if(S.online)publishState()});
-on('showcat',e=>S.showCat=e.target.checked);
+on('showcat',e=>{S.showCat=e.target.checked});
 on('handicapToggle',()=>{let a=$('handicapArea');a.hidden=!a.hidden;S.hcOpen=!a.hidden;$('handicapToggle').textContent=a.hidden?'EDIT ↓':'CLOSE ↑'});app.querySelectorAll('[data-h]').forEach(e=>e.onclick=()=>{let [i,k,n]=e.dataset.h.split(',');S.handicaps[+i][k]=Math.max(0,S.handicaps[+i][k]+ +n);S.hcOpen=true;render()});
 app.querySelectorAll('[data-ph]').forEach(e=>e.onclick=()=>{let [key,k,n]=e.dataset.ph.split(','),h=S.phc[key]||(S.phc[key]={extra:0,skips:0,clues:0});h[k]=Math.max(0,h[k]+ +n);S.hcOpen=true;render()});
 on('continue',()=>{saveLast();S.iconPick=-1;S.entrant=Math.min(+S.entrant,Math.max(0,entrants().length-1));S.page='entry';render()});
@@ -2005,7 +2005,7 @@ $('homeBtn').onclick=()=>isClient()?playerMenu():hostMenu();
 const menuBtnSync=()=>{$('homeBtn').style.display=S.page==='home'&&!localGame()?'none':''};
 const render274=render;render=()=>{render274();menuBtnSync()};menuBtnSync();
 /* footer refresh + update check (works without a service worker) */
-const APP_VER='30.5';
+const APP_VER='30.5.1';
 async function hardRefresh(){const f=document.querySelector('footer');try{await fetch(location.href,{cache:'reload'})}catch(e){f.textContent='You’re offline — try again when connected';return}
  try{for(const r of await navigator.serviceWorker?.getRegistrations()||[])await r.unregister()}catch(e){}
  try{for(const k of await caches.keys())await caches.delete(k)}catch(e){}
